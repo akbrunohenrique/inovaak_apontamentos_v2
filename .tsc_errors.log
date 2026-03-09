@@ -1,0 +1,6 @@
+modules/corte/components/DashboardStep.tsx(40,77): error TS2339: Property 'enfesto' does not exist on type 'CorteMachineSession'.
+modules/corte/components/DashboardStep.tsx(41,73): error TS2339: Property 'corte' does not exist on type 'CorteMachineSession'.
+modules/corte/components/DashboardStep.tsx(42,79): error TS2339: Property 'simpleCut' does not exist on type 'CorteMachineSession'.
+modules/corte/components/DashboardStep.tsx(45,54): error TS2339: Property 'enfesto' does not exist on type 'CorteMachineSession'.
+modules/corte/components/DashboardStep.tsx(46,52): error TS2339: Property 'corte' does not exist on type 'CorteMachineSession'.
+modules/corte/components/DashboardStep.tsx(47,57): error TS2339: Property 'simpleCut' does not exist on type 'CorteMachineSession'.

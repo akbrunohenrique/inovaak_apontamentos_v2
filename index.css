@@ -1,0 +1,56 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme {
+  --font-sans: "Inter", sans-serif;
+  --font-montserrat: "Montserrat", sans-serif;
+
+  /* Paleta Warm Light (Stone-based warm grays) */
+  --color-slate-50: #FAF8F5;
+  --color-slate-100: #F5F1EC;
+  --color-slate-200: #E3DCD4;
+  --color-slate-300: #C9BFB3;
+  --color-slate-400: #8A8279;
+  --color-slate-500: #5C534A;
+  --color-slate-600: #44403C;
+  --color-slate-700: #292524;
+  --color-slate-800: #1C1917;
+  --color-slate-900: #0F0E0D;
+  --color-slate-950: #0C0A09;
+
+  /* Paleta Brand (Amber Gold Terroso) */
+  --color-brand-50: #FDF6E3;
+  --color-brand-100: #F9EDCC;
+  --color-brand-200: #F2DA8F;
+  --color-brand-300: #E8C455;
+  --color-brand-400: #E0B432;
+  --color-brand-500: #D4A017;
+  --color-brand-600: #B8860B;
+  --color-brand-700: #97660A;
+  --color-brand-800: #7A510E;
+  --color-brand-900: #634113;
+}
+
+body {
+  font-family: 'Inter', sans-serif;
+}
+
+/* Scrollbar Warm Light */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #F5F1EC;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #C9BFB3;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #8A8279;
+}
