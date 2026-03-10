@@ -94,7 +94,7 @@ export const RiscoStep: React.FC<RiscoStepProps> = ({
         >
           <ArrowLeft size={18} />
         </button>
-        <h1 className="text-xl md:text-2xl font-black uppercase tracking-tight text-white flex gap-2 items-center">
+        <h1 className="text-xl md:text-2xl font-black uppercase tracking-tight text-slate-900 dark:text-white flex gap-2 items-center">
           Configurar Risco
           {isStarted && <span className="text-[10px] bg-brand-500 text-slate-900 dark:text-white px-2 py-0.5 rounded-full font-black italic">EM ANDAMENTO</span>}
         </h1>
@@ -112,22 +112,22 @@ export const RiscoStep: React.FC<RiscoStepProps> = ({
         <section className="bg-slate-100 dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-xl">
           <div className="flex items-center gap-2 mb-6">
             <div className="w-6 h-6 rounded-full bg-brand-500/20 text-brand-500 flex items-center justify-center font-bold text-xs">1</div>
-            <h3 className="text-sm font-black text-white uppercase tracking-wider">Identificação do Risco</h3>
+            <h3 className="text-sm font-black text-slate-800 dark:text-white uppercase tracking-wider">Identificação do Risco</h3>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-2">
             {sessionData.products && sessionData.products.length > 0 && (
-              <div className="bg-slate-800/50 p-4 rounded-xl border border-slate-300 dark:border-slate-700 h-full flex flex-col justify-center">
+              <div className="bg-slate-200 dark:bg-slate-800/50 p-4 rounded-xl border border-slate-300 dark:border-slate-700 h-full flex flex-col justify-center">
                 <label className="block text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase mb-1">Produto Pai</label>
                 <div className="text-lg font-black text-brand-500 uppercase">{sessionData.products.join(', ')}</div>
               </div>
             )}
-            <div className="bg-slate-800/50 p-4 rounded-xl border border-slate-300 dark:border-slate-700 h-full flex flex-col justify-center">
-              <label className="block text-[10px] font-bold text-slate-400 uppercase mb-2">Operador Responsável *</label>
+            <div className="bg-slate-200 dark:bg-slate-800/50 p-4 rounded-xl border border-slate-300 dark:border-slate-700 h-full flex flex-col justify-center">
+              <label className="block text-[10px] font-bold text-slate-600 dark:text-slate-400 uppercase mb-2">Operador Responsável *</label>
               <select
                 value={data.operatorName || ''}
                 onChange={(e) => setData({ ...data, operatorName: e.target.value })}
-                className="w-full bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white font-medium focus:ring-2 focus:ring-brand-500 outline-none appearance-none"
+                className="w-full bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2.5 text-sm text-slate-900 dark:text-white font-medium focus:ring-2 focus:ring-brand-500 outline-none appearance-none"
               >
                 <option value="">Selecione...</option>
                 {operators.map(op => (
@@ -141,7 +141,7 @@ export const RiscoStep: React.FC<RiscoStepProps> = ({
           {moldParts.length > 0 && (
             <div className="space-y-4 animate-in fade-in slide-in-from-top-2 pt-4 mt-4 border-t border-slate-200 dark:border-slate-800/50">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <label className="text-xs font-bold text-slate-400 uppercase tracking-widest">Partes do Molde (selecione as que serão cortadas)</label>
+                <label className="text-xs font-bold text-slate-600 dark:text-slate-400 uppercase tracking-widest">Partes do Molde (selecione as que serão cortadas)</label>
                 <button
                   onClick={() => handleSelectAllParts(moldParts)}
                   className="text-[10px] font-bold text-slate-900 dark:text-white bg-brand-500 hover:bg-brand-400 px-3 py-1.5 rounded-lg uppercase tracking-widest transition-colors flex-shrink-0"
@@ -174,21 +174,21 @@ export const RiscoStep: React.FC<RiscoStepProps> = ({
         <section className="bg-slate-100 dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-xl">
           <div className="flex items-center gap-2 mb-4">
             <div className="w-6 h-6 rounded-full bg-brand-500/20 text-brand-500 flex items-center justify-center font-bold text-xs">2</div>
-            <h3 className="text-sm font-black text-white uppercase tracking-wider">Matéria Prima do Risco</h3>
+            <h3 className="text-sm font-black text-slate-800 dark:text-white uppercase tracking-wider">Matéria Prima do Risco</h3>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
             <div className="space-y-4">
               <div>
-                <label className="block text-[10px] font-bold text-slate-400 uppercase mb-2">Largura do Tecido (cm)</label>
+                <label className="block text-[10px] font-bold text-slate-600 dark:text-slate-400 uppercase mb-2">Largura do Tecido (cm)</label>
                 <div className="flex items-center gap-4">
                   <input type="range" min="0" max="300" value={data.materiaPrima?.fabricWidth || 0} onChange={(e) => setData({ ...data, materiaPrima: { ...data.materiaPrima!, fabricWidth: parseFloat(e.target.value) } })} className="flex-1 accent-brand-500" />
-                  <input type="number" value={data.materiaPrima?.fabricWidth || ''} onChange={(e) => setData({ ...data, materiaPrima: { ...data.materiaPrima!, fabricWidth: parseFloat(e.target.value) } })} className="w-20 bg-slate-200 dark:bg-slate-800 border-none rounded-xl px-2 py-1.5 text-center text-sm text-white font-bold" />
+                  <input type="number" value={data.materiaPrima?.fabricWidth || ''} onChange={(e) => setData({ ...data, materiaPrima: { ...data.materiaPrima!, fabricWidth: parseFloat(e.target.value) } })} className="w-20 bg-slate-200 dark:bg-slate-800 border-none rounded-xl px-2 py-1.5 text-center text-sm text-slate-900 dark:text-white font-bold" />
                 </div>
               </div>
 
               <div>
-                <label className="block text-[10px] font-bold text-slate-400 uppercase mb-2">Tipo de Tecido</label>
+                <label className="block text-[10px] font-bold text-slate-600 dark:text-slate-400 uppercase mb-2">Tipo de Tecido</label>
                 <div className="flex gap-2">
                   <button onClick={() => setData({ ...data, materiaPrima: { ...data.materiaPrima!, fabricType: 'TUBULAR' } })} className={`flex-1 py-2.5 rounded-xl font-bold text-sm transition-all flex items-center justify-center gap-1.5 ${data.materiaPrima?.fabricType === 'TUBULAR' ? 'bg-brand-500 text-slate-900 dark:text-white' : 'bg-slate-200 dark:bg-slate-800 text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-800'}`}>Tubular {data.materiaPrima?.fabricType === 'TUBULAR' && <span className="text-[9px] font-black bg-slate-100 dark:bg-slate-900/30 text-brand-200 px-1.5 py-0.5 rounded-md">x2</span>}</button>
                   <button onClick={() => setData({ ...data, materiaPrima: { ...data.materiaPrima!, fabricType: 'RAMADA' } })} className={`flex-1 py-2.5 rounded-xl font-bold text-sm transition-all ${data.materiaPrima?.fabricType === 'RAMADA' ? 'bg-brand-500 text-slate-900 dark:text-white' : 'bg-slate-200 dark:bg-slate-800 text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-800'}`}>Ramada</button>
@@ -196,8 +196,8 @@ export const RiscoStep: React.FC<RiscoStepProps> = ({
               </div>
             </div>
 
-            <div className="space-y-4 bg-slate-800/30 rounded-xl p-4 border border-slate-200 dark:border-slate-800 flex flex-col">
-              <label className="block text-[10px] font-bold text-slate-400 uppercase">Cores do Produto</label>
+            <div className="space-y-4 bg-slate-200 dark:bg-slate-800/30 rounded-xl p-4 border border-slate-200 dark:border-slate-800 flex flex-col">
+              <label className="block text-[10px] font-bold text-slate-600 dark:text-slate-400 uppercase">Cores do Produto</label>
 
               <div className="flex flex-col gap-3">
                 {isAddingColor ? (
@@ -236,7 +236,7 @@ export const RiscoStep: React.FC<RiscoStepProps> = ({
                 {data.materiaPrima?.selectedColors && data.materiaPrima.selectedColors.length > 0 ? (
                   data.materiaPrima.selectedColors.map(colorStr => (
                     <div key={colorStr} className="bg-slate-200 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg flex items-center overflow-hidden">
-                      <div className="px-2 py-1 font-bold text-white text-xs">{colorStr}</div>
+                      <div className="px-2 py-1 font-bold text-slate-800 dark:text-white text-xs">{colorStr}</div>
                       <button
                         onClick={() => {
                           setData({
@@ -266,7 +266,7 @@ export const RiscoStep: React.FC<RiscoStepProps> = ({
         <section className="bg-slate-100 dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-xl">
           <div className="flex items-center gap-2 mb-4">
             <div className="w-6 h-6 rounded-full bg-brand-500/20 text-brand-500 flex items-center justify-center font-bold text-xs">3</div>
-            <h3 className="text-sm font-black text-white uppercase tracking-wider">Grade do Risco</h3>
+            <h3 className="text-sm font-black text-slate-800 dark:text-white uppercase tracking-wider">Grade do Risco</h3>
           </div>
           <RiscoGridEditor
             data={data}
@@ -291,13 +291,13 @@ export const RiscoStep: React.FC<RiscoStepProps> = ({
         <section className="bg-slate-100 dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-xl">
           <div className="flex items-center gap-2 mb-4">
             <div className="w-6 h-6 rounded-full bg-brand-500/20 text-brand-500 flex items-center justify-center font-bold text-xs">4</div>
-            <h3 className="text-sm font-black text-white uppercase tracking-wider">Detalhe do Encaixe</h3>
+            <h3 className="text-sm font-black text-slate-800 dark:text-white uppercase tracking-wider">Detalhe do Encaixe</h3>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="space-y-4">
               <div>
-                <label className="block text-[10px] font-bold text-slate-400 uppercase mb-2">Tipo de Encaixe</label>
+                <label className="block text-[10px] font-bold text-slate-600 dark:text-slate-400 uppercase mb-2">Tipo de Encaixe</label>
                 <div className="flex gap-2">
                   <button onClick={() => setData({ ...data, encaixe: { ...data.encaixe, type: 'Manual' } })} className={`flex-1 py-2.5 rounded-xl font-bold text-sm transition-all ${data.encaixe.type === 'Manual' ? 'bg-brand-500 text-slate-900 dark:text-white' : 'bg-slate-200 dark:bg-slate-800 text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-800'}`}>Manual</button>
                   <button onClick={() => setData({ ...data, encaixe: { ...data.encaixe, type: 'CAD' } })} className={`flex-1 py-2.5 rounded-xl font-bold text-sm transition-all ${data.encaixe.type === 'CAD' ? 'bg-brand-500 text-slate-900 dark:text-white' : 'bg-slate-200 dark:bg-slate-800 text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-800'}`}>CAD</button>
@@ -308,11 +308,11 @@ export const RiscoStep: React.FC<RiscoStepProps> = ({
             {data.encaixe?.type === 'CAD' && (
               <div className="space-y-4 animate-in fade-in slide-in-from-right-4">
                 <div>
-                  <label className="block text-[10px] font-bold text-slate-400 uppercase mb-2">Eficiência (%)</label>
-                  <input type="number" value={data.encaixe.efficiency || ''} onChange={(e) => setData({ ...data, encaixe: { ...data.encaixe, efficiency: parseFloat(e.target.value) } })} className="w-full bg-slate-200 dark:bg-slate-800 border-none rounded-xl px-3 py-2.5 text-sm text-white font-bold" placeholder="Ex: 85" />
+                  <label className="block text-[10px] font-bold text-slate-600 dark:text-slate-400 uppercase mb-2">Eficiência (%)</label>
+                  <input type="number" value={data.encaixe.efficiency || ''} onChange={(e) => setData({ ...data, encaixe: { ...data.encaixe, efficiency: parseFloat(e.target.value) } })} className="w-full bg-slate-200 dark:bg-slate-800 border-none rounded-xl px-3 py-2.5 text-sm text-slate-900 dark:text-white font-bold" placeholder="Ex: 85" />
                 </div>
                 <div>
-                  <label className="block text-[10px] font-bold text-slate-400 uppercase mb-2">Margem de Segurança (cm)</label>
+                  <label className="block text-[10px] font-bold text-slate-600 dark:text-slate-400 uppercase mb-2">Margem de Segurança (cm)</label>
                   <div className="flex flex-wrap gap-2">
                     {[0.5, 1.0, 1.5, 2.0, 2.5, 3.0].map(m => (
                       <button key={m} onClick={() => setData({ ...data, encaixe: { ...data.encaixe, margin: m } })} className={`px-3 py-1.5 rounded-lg font-bold text-sm transition-all ${data.encaixe.margin === m ? 'bg-brand-500 text-slate-900 dark:text-white' : 'bg-slate-200 dark:bg-slate-800 text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-800'}`}>{m.toFixed(1)}</button>
@@ -329,7 +329,7 @@ export const RiscoStep: React.FC<RiscoStepProps> = ({
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2">
               <div className="w-6 h-6 rounded-full bg-brand-500/20 text-brand-500 flex items-center justify-center font-bold text-xs">5</div>
-              <h3 className="text-sm font-black text-white uppercase tracking-wider">Configuração de Blocos</h3>
+              <h3 className="text-sm font-black text-slate-800 dark:text-white uppercase tracking-wider">Configuração de Blocos</h3>
             </div>
             <button onClick={handleAddBlock} className="text-xs font-bold bg-slate-200 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-800 text-brand-500 px-3 py-1.5 rounded-lg flex items-center gap-1 transition-colors"><Plus size={14} /> Novo Bloco</button>
           </div>
@@ -354,7 +354,7 @@ export const RiscoStep: React.FC<RiscoStepProps> = ({
           <section className="bg-slate-100 dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-xl">
             <div className="flex items-center gap-2 mb-4">
               <div className="w-6 h-6 rounded-full bg-brand-500/20 text-brand-500 flex items-center justify-center font-bold text-xs">6</div>
-              <h3 className="text-sm font-black text-white uppercase tracking-wider">Resumo do Planejamento</h3>
+              <h3 className="text-sm font-black text-slate-800 dark:text-white uppercase tracking-wider">Resumo do Planejamento</h3>
             </div>
 
             <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
@@ -401,15 +401,15 @@ export const RiscoStep: React.FC<RiscoStepProps> = ({
 
                 return (
                   <table className="w-full text-sm text-left">
-                    <thead className="bg-slate-200 dark:bg-slate-800 text-xs uppercase font-bold text-slate-400">
+                    <thead className="bg-slate-200 dark:bg-slate-800 text-xs uppercase font-bold text-slate-600 dark:text-slate-400">
                       <tr>
                         <th className="px-4 py-3">Produto</th>
                         {hasColors && <th className="px-4 py-3">Cor</th>}
                         {summaryData.sizes.map(s => <th key={s} className="px-4 py-3 text-center">{s}</th>)}
-                        <th className="px-4 py-3 text-center text-brand-500">Total{multiplier === 2 && <span className="text-[9px] text-amber-400 ml-1">x2</span>}</th>
+                        <th className="px-4 py-3 text-center text-brand-700 dark:text-brand-500">Total{multiplier === 2 && <span className="text-[9px] text-amber-600 dark:text-amber-400 ml-1">x2</span>}</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-800">
+                    <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
                       {summaryData.products.flatMap(prod => {
                         const colors = hasColors ? selectedColors : [''];
                         return colors.map((color, cIdx) => {
@@ -419,7 +419,7 @@ export const RiscoStep: React.FC<RiscoStepProps> = ({
                             <tr key={`${prod}-${color}`} className="bg-slate-100 dark:bg-slate-900/50 hover:bg-slate-200 dark:hover:bg-slate-800/50 transition-colors">
                               {cIdx === 0 ? (
                                 <td className="px-4 py-3" rowSpan={hasColors ? colors.length : 1}>
-                                  <div className="font-bold text-slate-300">{prod}</div>
+                                  <div className="font-bold text-slate-700 dark:text-slate-300">{prod}</div>
                                   {data.selectedParts && data.selectedParts.length > 0 && (
                                     <div className="text-[10px] text-slate-500 dark:text-slate-400 font-medium mt-0.5 max-w-[200px] truncate" title={data.selectedParts.join(', ')}>
                                       Partes: {data.selectedParts.join(', ')}
@@ -429,15 +429,15 @@ export const RiscoStep: React.FC<RiscoStepProps> = ({
                               ) : null}
                               {hasColors && (
                                 <td className="px-4 py-3">
-                                  <span className="text-xs font-bold text-slate-400">{color}</span>
+                                  <span className="text-xs font-bold text-slate-600 dark:text-slate-400">{color}</span>
                                 </td>
                               )}
                               {summaryData.sizes.map(s => (
-                                <td key={s} className="px-4 py-3 text-center font-mono text-slate-400">
+                                <td key={s} className="px-4 py-3 text-center font-mono text-slate-600 dark:text-slate-400">
                                   {(colorMatrix[prod]?.[color]?.[s as unknown as string] || 0) > 0 ? colorMatrix[prod][color][s as unknown as string] : '-'}
                                 </td>
                               ))}
-                              <td className="px-4 py-3 text-center font-black text-white">{rowTotal}</td>
+                              <td className="px-4 py-3 text-center font-black text-slate-900 dark:text-white">{rowTotal}</td>
                             </tr>
                           );
                         });
@@ -445,13 +445,13 @@ export const RiscoStep: React.FC<RiscoStepProps> = ({
                     </tbody>
                     <tfoot className="bg-slate-200 dark:bg-slate-800 font-black">
                       <tr>
-                        <td className="px-4 py-3 text-slate-300 uppercase text-xs" colSpan={hasColors ? 2 : 1}>Total Geral</td>
+                        <td className="px-4 py-3 text-slate-600 dark:text-slate-300 uppercase text-xs" colSpan={hasColors ? 2 : 1}>Total Geral</td>
                         {summaryData.sizes.map(s => {
                           const allColors = hasColors ? selectedColors : [''];
                           const colTotal = summaryData.products.reduce((sum, p) => sum + allColors.reduce((cSum, c) => cSum + (colorMatrix[p]?.[c]?.[s as unknown as string] || 0), 0), 0);
-                          return <td key={s} className="px-4 py-3 text-center text-white">{colTotal}</td>;
+                          return <td key={s} className="px-4 py-3 text-center text-slate-900 dark:text-white">{colTotal}</td>;
                         })}
-                        <td className="px-4 py-3 text-center text-brand-500 text-lg">
+                        <td className="px-4 py-3 text-center text-brand-700 dark:text-brand-500 text-lg">
                           {(() => {
                             const allColors = hasColors ? selectedColors : [''];
                             return summaryData.products.reduce((sum, p) => sum + allColors.reduce((cSum, c) => cSum + summaryData.sizes.reduce((sSum, s) => sSum + (colorMatrix[p]?.[c]?.[s as unknown as string] || 0), 0), 0), 0);
@@ -468,11 +468,11 @@ export const RiscoStep: React.FC<RiscoStepProps> = ({
 
         {/* 7. Observações e Finalizar */}
         <section className="bg-slate-100 dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-xl">
-          <label className="block text-[10px] font-bold text-slate-400 uppercase mb-2">Observações Gerais</label>
+          <label className="block text-[10px] font-bold text-slate-600 dark:text-slate-400 uppercase mb-2">Observações Gerais</label>
           <textarea
             value={data.observations || ''}
             onChange={(e) => setData({ ...data, observations: e.target.value })}
-            className="w-full bg-slate-200 dark:bg-slate-800 border-none rounded-xl px-4 py-3 text-sm text-white font-medium focus:ring-2 focus:ring-brand-500 outline-none placeholder:text-slate-600 resize-none h-24 mb-6"
+            className="w-full bg-slate-200 dark:bg-slate-800 border-none rounded-xl px-4 py-3 text-sm text-slate-900 dark:text-white font-medium focus:ring-2 focus:ring-brand-500 outline-none placeholder:text-slate-600 resize-none h-24 mb-6"
             placeholder="Anotações importantes, ressalvas sobre o tecido, defeitos esperados, etc."
           />
 
@@ -505,13 +505,13 @@ export const RiscoStep: React.FC<RiscoStepProps> = ({
               <div className="p-2 bg-red-900/50 rounded-xl text-red-400">
                 <AlertTriangle size={24} />
               </div>
-              <h3 className="font-black text-xl text-white">Cancelar Risco</h3>
+              <h3 className="font-black text-xl text-slate-900 dark:text-white">Cancelar Risco</h3>
             </div>
             <div className="p-6 space-y-4">
               <p className="text-slate-300 font-medium">Tem certeza que deseja cancelar o risco? Todos os dados preenchidos serão perdidos.</p>
             </div>
             <div className="p-6 bg-slate-100 dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 flex gap-4">
-              <Button variant="secondary" onClick={() => setShowCancelModal(false)} className="flex-1 bg-slate-200 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-800 text-white border-none">Voltar</Button>
+              <Button variant="secondary" onClick={() => setShowCancelModal(false)} className="flex-1 bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-800 dark:text-white border-none">Voltar</Button>
               <Button onClick={() => { onCancel(); setShowCancelModal(false); }} className="flex-1 bg-red-500 hover:bg-red-600 text-white border-none">Confirmar</Button>
             </div>
           </div>

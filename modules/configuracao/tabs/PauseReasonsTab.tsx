@@ -105,13 +105,13 @@ export const PauseReasonsTab = () => {
         <h3 className="text-sm font-bold text-slate-700 dark:text-slate-300 mb-4">{reasonToEdit ? 'Editar Motivo' : 'Novo Motivo'}</h3>
         <div className="flex flex-col md:flex-row gap-3 items-end">
           <div className="flex-1 w-full md:w-1/3">
-            <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">Setor *</label>
             <ComboboxInput
-              label="Setor"
+              label="Setor *"
               value={newSector}
               onChange={setNewSector}
               options={SECTOR_OPTIONS}
               placeholder="Selecione o setor..."
+              className="mb-0"
             />
           </div>
           <div className="flex-1 w-full relative">
