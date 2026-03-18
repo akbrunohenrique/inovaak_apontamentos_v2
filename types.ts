@@ -29,6 +29,12 @@ export interface PauseEvent {
   observation?: string;
 }
 
+export enum OPCategory {
+  PADRAO = 'PADRAO',
+  REPOSICAO = 'REPOSICAO',
+  PERDA = 'PERDA'
+}
+
 export interface ProductionContext {
   operatorName: string;
   opNumber: string | string[];
@@ -38,6 +44,8 @@ export interface ProductionContext {
   applicationCustom?: string;
   machine: string | null;
   observations: string;
+  category?: OPCategory; // Nova categoria Lean
+  parentOpId?: string;    // Referência para OP splitada
 }
 
 export interface TaskInput {
@@ -130,11 +138,12 @@ export interface CorteSimpleExecution {
   quantity: number;
 }
 
-export interface CorteOperation {
+export interface CorteExecucao {
   id: string; // ID único da operação gerado pelo crypto.randomUUID()
   type: 'STANDARD' | 'SIMPLE';
   status: 'PLANNED' | 'RISCO' | 'ENFESTO' | 'CORTE' | 'SIMPLE_CUT';
   data: CorteProductionData;
+  replenishmentId?: string; // Vinculo com solicitação de reposição
   risco?: {
     startTime: number;
     endTime?: number;
@@ -153,13 +162,13 @@ export interface CorteMachineSession {
   status: 'IDLE' | 'EXECUTION_SETUP' | 'PLANNED' | 'RISCO' | 'ENFESTO' | 'CORTE' | 'SIMPLE_CUT';
   executionStatus?: 'PLANEJAMENTO' | 'EM_PRODUCAO' | 'FINALIZADA';
   data: CorteProductionData; // Mantém os metadados do container (Produto, OP, Solicitante)
-  activeOperationId: string | null;
-  operations: CorteOperation[];
+  activeExecucaoId: string | null;
+  execucoes: CorteExecucao[];
 }
 
 export interface CorteFinishedRecord extends CorteProductionData {
   id: string;
-  executionId: string; // Vincula ao container pai
+  planoCorteId: string; // Vincula ao container pai
   machine: string;
   date: string;
 
@@ -177,7 +186,7 @@ export interface CorteFinishedRecord extends CorteProductionData {
   cortePauses: CortePauseRecord[];
   corteCuttersCount: number;
   corteConfirmedPieces: number;
-
+  corteOperators?: string[];
   isSynced?: boolean;
 }
 
@@ -242,4 +251,49 @@ export interface SerigrafiaFinishedRecord extends SerigrafiaProductionData {
   rounds: SerigrafiaRoundRecord[];
   date: string;
   isSynced?: boolean;
+}
+
+// --- TIPOS ESPECÍFICOS DE LOTES ---
+
+export enum LoteStatus {
+  PREPARANDO = 'PREPARANDO',
+  LIBERADO_COSTURA = 'LIBERADO_COSTURA',
+  EM_COSTURA = 'EM_COSTURA',
+  CONCLUIDO = 'CONCLUIDO'
+}
+
+export interface Atado {
+  id: string; // ID único do atado
+  barcode: string; // Ex: ATD-OP102-001
+  opNumber: string; // OP à qual este atado pertence
+  layoutNumber: string; // Layout específico (opcional/livre no momento)
+  color: string; // Cor herdada do corte ou do produto
+  size: string; // Tamanho (P, M, G, etc)
+  quantity: number; // Quantidade de peças no atado
+  status: 'DISPONIVEL' | 'EM_USO' | 'CONCLUIDO';
+}
+
+export interface CorteReplenishmentRequest {
+  id: string;
+  corteRecordId: string;
+  opNumber: string;
+  productNames: string[];
+  color: string;
+  size: string;
+  quantity: number;
+  part: 'COMPLETA' | string;
+  status: 'PENDING' | 'IN_PROGRESS' | 'COMPLETED';
+  requestedBy: string;
+  createdAt: number;
+}
+
+export interface ProductionLote {
+  id: string; // ID único do lote (geralmente gerado na criação)
+  barcode: string; // Código de barras do lote (ex: LOT-2026-001)
+  corteRecordId: string; // Vinculo com a execução original
+  opNumbers: string[]; // OPs vinculadas (pode ser mais de uma se for OPC)
+  status: LoteStatus;
+  atados: Atado[];
+  createdBy: string;
+  createdAt: number;
 }

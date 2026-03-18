@@ -6,7 +6,7 @@ import {
 // Imports Globais de UI
 import { Button } from '../../components/Button';
 import { Input } from '../../components/Input';
-import { syncSerigrafiaToGoogleSheet, fetchSerigrafiaHistory } from '../../services/sheetService';
+import { API } from '../../services/repositories/api';
 import { getConfig, getPrintLocations, Operator, PrintLocation, MachineInfo } from '../../services/configService';
 import { LayoutShell, SidebarItem } from '../../components/LayoutShell';
 import { AlertModal } from '../../components/AlertModal';
@@ -174,7 +174,7 @@ export const SerigrafiaModule: React.FC<Props> = ({ onBack }) => {
   const handleFetchRemoteHistory = async () => {
     setIsFetching(true);
     try {
-      const remoteData = await fetchSerigrafiaHistory();
+      const remoteData = await API.serigrafia.getHistory();
       if (remoteData && remoteData.length > 0) {
         // Mesclar com o histórico local, evitando duplicatas por ID
         setHistory(prev => {
@@ -609,7 +609,7 @@ export const SerigrafiaModule: React.FC<Props> = ({ onBack }) => {
     setQtyProducedInput('');
 
     setIsSyncing(record.id);
-    const result = await syncSerigrafiaToGoogleSheet(record);
+    const result = await API.serigrafia.save(record);
     setIsSyncing(null);
 
     if (result.success) {
@@ -664,7 +664,7 @@ export const SerigrafiaModule: React.FC<Props> = ({ onBack }) => {
     if (isSyncing) return;
     setIsSyncing(record.id);
     try {
-      const result = await syncSerigrafiaToGoogleSheet(record);
+      const result = await API.serigrafia.save(record);
       if (result.success) {
         setHistory(prev => prev.map(r => r.id === record.id ? { ...r, isSynced: true } : r));
       } else {
@@ -685,7 +685,7 @@ export const SerigrafiaModule: React.FC<Props> = ({ onBack }) => {
     for (const record of pendingRecords) {
       setIsSyncing(record.id);
       try {
-        const result = await syncSerigrafiaToGoogleSheet(record);
+        const result = await API.serigrafia.save(record);
         if (result.success) {
           setHistory(prev => prev.map(r => r.id === record.id ? { ...r, isSynced: true } : r));
           successCount++;
@@ -707,7 +707,7 @@ export const SerigrafiaModule: React.FC<Props> = ({ onBack }) => {
 
     for (const record of recordsToSync) {
       try {
-        const res = await syncSerigrafiaToGoogleSheet(record);
+        const res = await API.serigrafia.save(record);
         if (res.success) {
           setHistory(prev => prev.map(r => r.id === record.id ? { ...r, isSynced: true } : r));
           successCount++;

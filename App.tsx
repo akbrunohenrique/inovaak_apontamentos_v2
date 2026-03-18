@@ -1,11 +1,16 @@
 import React, { useState, useEffect } from 'react';
-import { Layers, ClipboardList, ChevronRight, Wifi, WifiOff, Scissors, Settings, Moon, Sun } from 'lucide-react';
+import { Layers, ClipboardList, ChevronRight, Wifi, WifiOff, Scissors, Settings, Moon, Sun, Package, PackageCheck, ShieldCheck, Truck, LayoutDashboard } from 'lucide-react';
 import { AcabamentoModule } from './modules/acabamento/AcabamentoModule';
 import { SerigrafiaModule } from './modules/serigrafia/SerigrafiaModule';
 import { CorteModule } from './modules/corte/CorteModule';
-import { ConfiguracaoModule } from './modules/configuracao/ConfiguracaoModule';
+import { LotesModule } from './modules/lotes/LotesModule';
+import { CosturaModule } from './modules/costura/CosturaModule';
+import { QualidadeModule } from './modules/qualidade/QualidadeModule';
+import { EmbalagemModule } from './modules/embalagem/EmbalagemModule';
+import { TerceirizadosModule } from './modules/terceirizados/TerceirizadosModule';
+import { GerencialModule } from './modules/gerencial/GerencialModule';
 
-type Module = 'HOME' | 'ACABAMENTO' | 'SERIGRAFIA' | 'CORTE' | 'CONFIG';
+type Module = 'HOME' | 'ACABAMENTO' | 'SERIGRAFIA' | 'CORTE' | 'LOTES' | 'COSTURA' | 'QUALIDADE' | 'EMBALAGEM' | 'TERCEIRIZADOS' | 'GERENCIAL';
 
 /**
  * Componente Principal (App)
@@ -60,16 +65,9 @@ const App: React.FC = () => {
         >
           {theme === 'light' ? <Moon size={24} /> : <Sun size={24} />}
         </button>
-        <button
-          onClick={() => setCurrentModule('CONFIG')}
-          className="p-3 rounded-full bg-slate-200 dark:bg-slate-800 text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white hover:bg-slate-300 dark:hover:bg-slate-700 transition-colors"
-          title="Configurações"
-        >
-          <Settings size={24} />
-        </button>
       </div>
 
-      <div className="max-w-md w-full space-y-8 relative z-10">
+      <div className="max-w-6xl w-full space-y-8 relative z-10">
         <div className="text-center flex flex-col items-center">
           <div className="relative mb-8">
             <div className="absolute -inset-1 bg-brand-500 rounded-full opacity-20 blur-xl"></div>
@@ -96,59 +94,161 @@ const App: React.FC = () => {
         )}
 
         {/* Menu de Módulos */}
-        <div className="grid gap-6 mt-8">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mt-8">
           <button
-            onClick={() => setCurrentModule('CORTE')}
-            className="group relative bg-slate-100 dark:bg-slate-900 p-8 rounded-3xl shadow-lg border border-brand-500/50 hover:shadow-brand-200/20 hover:shadow-2xl transition-all duration-300 text-left flex items-center justify-between overflow-hidden"
+            onClick={() => setCurrentModule('GERENCIAL')}
+            className="group relative bg-slate-100 dark:bg-slate-900 p-5 rounded-3xl shadow-lg border border-brand-500/50 hover:shadow-brand-200/20 hover:shadow-2xl transition-all duration-300 text-left flex items-center justify-between overflow-hidden"
           >
             <div className="absolute inset-0 bg-gradient-to-r from-transparent via-transparent to-slate-200 dark:to-slate-800/50 dark:to-slate-800/50 opacity-100" />
 
-            <div className="flex items-center gap-6 relative z-10">
-              <div className="bg-brand-500 p-5 rounded-2xl shadow-[0_0_15px_rgba(234,179,8,0.3)] transition-transform duration-300 group-hover:scale-105">
-                <Scissors className="h-10 w-10 text-slate-900 dark:text-white" />
+            <div className="flex items-center gap-4 relative z-10 w-full">
+              <div className="bg-brand-500 p-3 lg:p-4 rounded-2xl shadow-[0_0_15px_rgba(234,179,8,0.3)] transition-transform duration-300 group-hover:scale-105 shrink-0">
+                <LayoutDashboard className="h-6 w-6 lg:h-8 lg:w-8 text-slate-900 dark:text-white" />
               </div>
-              <div>
-                <h3 className="text-2xl font-black text-brand-500 uppercase tracking-tight">Corte</h3>
-                <p className="text-sm text-slate-500 dark:text-slate-400 font-bold mt-1 uppercase tracking-wider">Risco, Enfesto, Corte</p>
+              <div className="flex-1 min-w-0 pr-2">
+                <h3 className="text-xl lg:text-2xl font-black text-brand-500 uppercase tracking-tight truncate">Gerencial</h3>
+                <p className="text-[10px] lg:text-xs text-slate-500 dark:text-slate-400 font-bold mt-1 uppercase tracking-wider leading-tight">PCP & Planejamento</p>
               </div>
             </div>
-            <ChevronRight className="h-8 w-8 text-brand-500 transition-transform group-hover:translate-x-1 relative z-10" />
+            <ChevronRight className="h-6 w-6 text-brand-500 transition-transform group-hover:translate-x-1 relative z-10 shrink-0 hidden sm:block" />
+          </button>
+          <button
+            onClick={() => setCurrentModule('CORTE')}
+            className="group relative bg-slate-100 dark:bg-slate-900 p-5 rounded-3xl shadow-lg border border-brand-500/50 hover:shadow-brand-200/20 hover:shadow-2xl transition-all duration-300 text-left flex items-center justify-between overflow-hidden"
+          >
+            <div className="absolute inset-0 bg-gradient-to-r from-transparent via-transparent to-slate-200 dark:to-slate-800/50 dark:to-slate-800/50 opacity-100" />
+
+            <div className="flex items-center gap-4 relative z-10 w-full">
+              <div className="bg-brand-500 p-3 lg:p-4 rounded-2xl shadow-[0_0_15px_rgba(234,179,8,0.3)] transition-transform duration-300 group-hover:scale-105 shrink-0">
+                <Scissors className="h-6 w-6 lg:h-8 lg:w-8 text-slate-900 dark:text-white" />
+              </div>
+              <div className="flex-1 min-w-0 pr-2">
+                <h3 className="text-xl lg:text-2xl font-black text-brand-500 uppercase tracking-tight truncate">Corte</h3>
+                <p className="text-[10px] lg:text-xs text-slate-500 dark:text-slate-400 font-bold mt-1 uppercase tracking-wider leading-tight">Risco, Enfesto, Corte</p>
+              </div>
+            </div>
+            <ChevronRight className="h-6 w-6 text-brand-500 transition-transform group-hover:translate-x-1 relative z-10 shrink-0 hidden sm:block" />
           </button>
 
           <button
             onClick={() => setCurrentModule('SERIGRAFIA')}
-            className="group relative bg-slate-100 dark:bg-slate-900 p-8 rounded-3xl shadow-lg border border-brand-500/50 hover:shadow-brand-200/20 hover:shadow-2xl transition-all duration-300 text-left flex items-center justify-between overflow-hidden"
+            className="group relative bg-slate-100 dark:bg-slate-900 p-5 rounded-3xl shadow-lg border border-brand-500/50 hover:shadow-brand-200/20 hover:shadow-2xl transition-all duration-300 text-left flex items-center justify-between overflow-hidden"
           >
             <div className="absolute inset-0 bg-gradient-to-r from-transparent via-transparent to-slate-200 dark:to-slate-800/50 dark:to-slate-800/50 opacity-100" />
 
-            <div className="flex items-center gap-6 relative z-10">
-              <div className="bg-brand-500 p-5 rounded-2xl shadow-[0_0_15px_rgba(234,179,8,0.3)] transition-transform duration-300 group-hover:scale-105">
-                <Layers className="h-10 w-10 text-slate-900 dark:text-white" />
+            <div className="flex items-center gap-4 relative z-10 w-full">
+              <div className="bg-brand-500 p-3 lg:p-4 rounded-2xl shadow-[0_0_15px_rgba(234,179,8,0.3)] transition-transform duration-300 group-hover:scale-105 shrink-0">
+                <Layers className="h-6 w-6 lg:h-8 lg:w-8 text-slate-900 dark:text-white" />
               </div>
-              <div>
-                <h3 className="text-2xl font-black text-brand-500 uppercase tracking-tight">Serigrafia</h3>
-                <p className="text-sm text-slate-500 dark:text-slate-400 font-bold mt-1 uppercase tracking-wider">Mesas e Carrosséis</p>
+              <div className="flex-1 min-w-0 pr-2">
+                <h3 className="text-xl lg:text-2xl font-black text-brand-500 uppercase tracking-tight truncate">Serigrafia</h3>
+                <p className="text-[10px] lg:text-xs text-slate-500 dark:text-slate-400 font-bold mt-1 uppercase tracking-wider leading-tight">Mesas e Carrosséis</p>
               </div>
             </div>
-            <ChevronRight className="h-8 w-8 text-brand-500 transition-transform group-hover:translate-x-1 relative z-10" />
+            <ChevronRight className="h-6 w-6 text-brand-500 transition-transform group-hover:translate-x-1 relative z-10 shrink-0 hidden sm:block" />
           </button>
 
           <button
             onClick={() => setCurrentModule('ACABAMENTO')}
-            className="group relative bg-slate-100 dark:bg-slate-900 p-8 rounded-3xl shadow-lg border border-brand-500/50 hover:shadow-brand-200/20 hover:shadow-2xl transition-all duration-300 text-left flex items-center justify-between overflow-hidden"
+            className="group relative bg-slate-100 dark:bg-slate-900 p-5 rounded-3xl shadow-lg border border-brand-500/50 hover:shadow-brand-200/20 hover:shadow-2xl transition-all duration-300 text-left flex items-center justify-between overflow-hidden"
           >
             <div className="absolute inset-0 bg-gradient-to-r from-transparent via-transparent to-slate-200 dark:to-slate-800/50 dark:to-slate-800/50 opacity-100" />
 
-            <div className="flex items-center gap-6 relative z-10">
-              <div className="bg-brand-500 p-5 rounded-2xl shadow-[0_0_15px_rgba(234,179,8,0.3)] transition-transform duration-300 group-hover:scale-105">
-                <ClipboardList className="h-10 w-10 text-slate-900 dark:text-white" />
+            <div className="flex items-center gap-4 relative z-10 w-full">
+              <div className="bg-brand-500 p-3 lg:p-4 rounded-2xl shadow-[0_0_15px_rgba(234,179,8,0.3)] transition-transform duration-300 group-hover:scale-105 shrink-0">
+                <ClipboardList className="h-6 w-6 lg:h-8 lg:w-8 text-slate-900 dark:text-white" />
               </div>
-              <div>
-                <h3 className="text-2xl font-black text-brand-500 uppercase tracking-tight">Acabamento</h3>
-                <p className="text-sm text-slate-500 dark:text-slate-400 font-bold mt-1 uppercase tracking-wider">Etiqueta, TAG, DTF</p>
+              <div className="flex-1 min-w-0 pr-2">
+                <h3 className="text-xl lg:text-2xl font-black text-brand-500 uppercase tracking-tight truncate">Acabamento</h3>
+                <p className="text-[10px] lg:text-xs text-slate-500 dark:text-slate-400 font-bold mt-1 uppercase tracking-wider leading-tight">Etiqueta, TAG, DTF</p>
               </div>
             </div>
-            <ChevronRight className="h-8 w-8 text-brand-500 transition-transform group-hover:translate-x-1 relative z-10" />
+            <ChevronRight className="h-6 w-6 text-brand-500 transition-transform group-hover:translate-x-1 relative z-10 shrink-0 hidden sm:block" />
+          </button>
+          
+          <button
+            onClick={() => setCurrentModule('LOTES')}
+            className="group relative bg-slate-100 dark:bg-slate-900 p-5 rounded-3xl shadow-lg border border-brand-500/50 hover:shadow-brand-200/20 hover:shadow-2xl transition-all duration-300 text-left flex items-center justify-between overflow-hidden"
+          >
+             <div className="absolute inset-0 bg-gradient-to-r from-transparent via-transparent to-slate-200 dark:to-slate-800/50 dark:to-slate-800/50 opacity-100" />
+             <div className="flex items-center gap-4 relative z-10 w-full">
+              <div className="bg-brand-500 p-3 lg:p-4 rounded-2xl shadow-[0_0_15px_rgba(234,179,8,0.3)] transition-transform duration-300 group-hover:scale-105 shrink-0">
+                <Package className="h-6 w-6 lg:h-8 lg:w-8 text-slate-900 dark:text-white" />
+              </div>
+              <div className="flex-1 min-w-0 pr-2">
+                <h3 className="text-xl lg:text-2xl font-black text-brand-500 uppercase tracking-tight truncate">Lotes</h3>
+                <p className="text-[10px] lg:text-xs text-slate-500 dark:text-slate-400 font-bold mt-1 uppercase tracking-wider leading-tight">Supermercado & Auditoria</p>
+              </div>
+            </div>
+            <ChevronRight className="h-6 w-6 text-brand-500 transition-transform group-hover:translate-x-1 relative z-10 shrink-0 hidden sm:block" />
+          </button>
+
+          <button
+            onClick={() => setCurrentModule('COSTURA')}
+            className="group relative bg-slate-100 dark:bg-slate-900 p-5 rounded-3xl shadow-lg border border-brand-500/50 hover:shadow-brand-200/20 hover:shadow-2xl transition-all duration-300 text-left flex items-center justify-between overflow-hidden"
+          >
+             <div className="absolute inset-0 bg-gradient-to-r from-transparent via-transparent to-slate-200 dark:to-slate-800/50 dark:to-slate-800/50 opacity-100" />
+             <div className="flex items-center gap-4 relative z-10 w-full">
+              <div className="bg-brand-500 p-3 lg:p-4 rounded-2xl shadow-[0_0_15px_rgba(234,179,8,0.3)] transition-transform duration-300 group-hover:scale-105 shrink-0">
+                <Scissors className="h-6 w-6 lg:h-8 lg:w-8 text-slate-900 dark:text-white" />
+              </div>
+              <div className="flex-1 min-w-0 pr-2">
+                <h3 className="text-xl lg:text-2xl font-black text-brand-500 uppercase tracking-tight truncate">Costura</h3>
+                <p className="text-[10px] lg:text-xs text-slate-500 dark:text-slate-400 font-bold mt-1 uppercase tracking-wider leading-tight">Montagem das Peças</p>
+              </div>
+            </div>
+            <ChevronRight className="h-6 w-6 text-brand-500 transition-transform group-hover:translate-x-1 relative z-10 shrink-0 hidden sm:block" />
+          </button>
+
+          <button
+            onClick={() => setCurrentModule('QUALIDADE')}
+            className="group relative bg-slate-100 dark:bg-slate-900 p-5 rounded-3xl shadow-lg border border-brand-500/50 hover:shadow-brand-200/20 hover:shadow-2xl transition-all duration-300 text-left flex items-center justify-between overflow-hidden"
+          >
+             <div className="absolute inset-0 bg-gradient-to-r from-transparent via-transparent to-slate-200 dark:to-slate-800/50 dark:to-slate-800/50 opacity-100" />
+             <div className="flex items-center gap-4 relative z-10 w-full">
+              <div className="bg-brand-500 p-3 lg:p-4 rounded-2xl shadow-[0_0_15px_rgba(234,179,8,0.3)] transition-transform duration-300 group-hover:scale-105 shrink-0">
+                <ShieldCheck className="h-6 w-6 lg:h-8 lg:w-8 text-slate-900 dark:text-white" />
+              </div>
+              <div className="flex-1 min-w-0 pr-2">
+                <h3 className="text-xl lg:text-2xl font-black text-brand-500 uppercase tracking-tight truncate">Qualidade</h3>
+                <p className="text-[10px] lg:text-xs text-slate-500 dark:text-slate-400 font-bold mt-1 uppercase tracking-wider leading-tight">Revisão & Limpeza</p>
+              </div>
+            </div>
+            <ChevronRight className="h-6 w-6 text-brand-500 transition-transform group-hover:translate-x-1 relative z-10 shrink-0 hidden sm:block" />
+          </button>
+
+          <button
+            onClick={() => setCurrentModule('EMBALAGEM')}
+            className="group relative bg-slate-100 dark:bg-slate-900 p-5 rounded-3xl shadow-lg border border-brand-500/50 hover:shadow-brand-200/20 hover:shadow-2xl transition-all duration-300 text-left flex items-center justify-between overflow-hidden"
+          >
+             <div className="absolute inset-0 bg-gradient-to-r from-transparent via-transparent to-slate-200 dark:to-slate-800/50 dark:to-slate-800/50 opacity-100" />
+             <div className="flex items-center gap-4 relative z-10 w-full">
+              <div className="bg-brand-500 p-3 lg:p-4 rounded-2xl shadow-[0_0_15px_rgba(234,179,8,0.3)] transition-transform duration-300 group-hover:scale-105 shrink-0">
+                <PackageCheck className="h-6 w-6 lg:h-8 lg:w-8 text-slate-900 dark:text-white" />
+              </div>
+              <div className="flex-1 min-w-0 pr-2">
+                <h3 className="text-xl lg:text-2xl font-black text-brand-500 uppercase tracking-tight truncate">Embalagem</h3>
+                <p className="text-[10px] lg:text-xs text-slate-500 dark:text-slate-400 font-bold mt-1 uppercase tracking-wider leading-tight">Dobra & Expedição</p>
+              </div>
+            </div>
+            <ChevronRight className="h-6 w-6 text-brand-500 transition-transform group-hover:translate-x-1 relative z-10 shrink-0 hidden sm:block" />
+          </button>
+
+          <button
+            onClick={() => setCurrentModule('TERCEIRIZADOS')}
+            className="group relative bg-slate-100 dark:bg-slate-900 p-5 rounded-3xl shadow-lg border border-brand-500/50 hover:shadow-brand-200/20 hover:shadow-2xl transition-all duration-300 text-left flex items-center justify-between overflow-hidden"
+          >
+             <div className="absolute inset-0 bg-gradient-to-r from-transparent via-transparent to-slate-200 dark:to-slate-800/50 dark:to-slate-800/50 opacity-100" />
+             <div className="flex items-center gap-4 relative z-10 w-full">
+              <div className="bg-brand-500 p-3 lg:p-4 rounded-2xl shadow-[0_0_15px_rgba(234,179,8,0.3)] transition-transform duration-300 group-hover:scale-105 shrink-0">
+                <Truck className="h-6 w-6 lg:h-8 lg:w-8 text-slate-900 dark:text-white" />
+              </div>
+              <div className="flex-1 min-w-0 pr-2">
+                <h3 className="text-xl lg:text-2xl font-black text-brand-500 uppercase tracking-tight truncate">Terceiros</h3>
+                <p className="text-[10px] lg:text-xs text-slate-500 dark:text-slate-400 font-bold mt-1 uppercase tracking-wider leading-tight">Facção & Controle</p>
+              </div>
+            </div>
+            <ChevronRight className="h-6 w-6 text-brand-500 transition-transform group-hover:translate-x-1 relative z-10 shrink-0 hidden sm:block" />
           </button>
         </div>
 
@@ -171,7 +271,12 @@ const App: React.FC = () => {
       {currentModule === 'ACABAMENTO' && <AcabamentoModule onBack={() => setCurrentModule('HOME')} />}
       {currentModule === 'SERIGRAFIA' && <SerigrafiaModule onBack={() => setCurrentModule('HOME')} />}
       {currentModule === 'CORTE' && <CorteModule onBack={() => setCurrentModule('HOME')} />}
-      {currentModule === 'CONFIG' && <ConfiguracaoModule onBack={() => setCurrentModule('HOME')} />}
+      {currentModule === 'LOTES' && <LotesModule onBack={() => setCurrentModule('HOME')} user={{ name: 'Admin', role: 'admin' }} />}
+      {currentModule === 'COSTURA' && <CosturaModule onBack={() => setCurrentModule('HOME')} />}
+      {currentModule === 'QUALIDADE' && <QualidadeModule onBack={() => setCurrentModule('HOME')} />}
+      {currentModule === 'EMBALAGEM' && <EmbalagemModule onBack={() => setCurrentModule('HOME')} />}
+      {currentModule === 'TERCEIRIZADOS' && <TerceirizadosModule onBack={() => setCurrentModule('HOME')} />}
+      {currentModule === 'GERENCIAL' && <GerencialModule onBack={() => setCurrentModule('HOME')} />}
     </>
   );
 };

@@ -1,14 +1,17 @@
 import { useState, useEffect } from 'react';
-import { CorteMachineSession, CorteFinishedRecord } from '../../../types';
+import { CorteMachineSession, CorteFinishedRecord, CorteReplenishmentRequest } from '../../../types';
 
 const STORAGE_KEY_SESSIONS = '@artkamizetas:corte_sessions';
 const STORAGE_KEY_HISTORY = '@artkamizetas:corte_history';
-const STORAGE_KEY_EXECUTIONS = '@artkamizetas:corte_executions';
+const STORAGE_KEY_PLANOS_CORTE = '@artkamizetas:corte_planos';
+const STORAGE_KEY_REPLENISHMENT = '@artkamizetas:corte_reposicoes';
 
 export function useCorteState() {
-    const [executions, setExecutions] = useState<{ id: string, label: string }[]>(() => {
-        const saved = localStorage.getItem(STORAGE_KEY_EXECUTIONS);
-        return saved ? JSON.parse(saved) : [];
+    const [planosCorte, setPlanosCorte] = useState<{ id: string, label: string }[]>(() => {
+        const saved = localStorage.getItem(STORAGE_KEY_PLANOS_CORTE);
+        // Fallback para os dados antigos caso a migração ainda não tenha ocorrido
+        const legacySaved = localStorage.getItem('@artkamizetas:corte_executions');
+        return saved ? JSON.parse(saved) : (legacySaved ? JSON.parse(legacySaved) : []);
     });
 
     const [sessions, setSessions] = useState<Record<string, CorteMachineSession>>(() => {
@@ -38,8 +41,11 @@ export function useCorteState() {
                 session.data.blocks = session.data.blocks || [];
                 session.data.type = session.data.type || 'STANDARD';
 
-                session.operations = session.operations || [];
-                session.activeOperationId = session.activeOperationId || null;
+                session.execucoes = session.execucoes || (session as any).operations || [];
+                session.activeExecucaoId = session.activeExecucaoId || (session as any).activeOperationId || null;
+                // Deletar as antigas por clareza (no ts ignore)
+                delete (session as any).operations;
+                delete (session as any).activeOperationId;
 
                 if (!session.status) session.status = 'IDLE';
             }
@@ -63,21 +69,31 @@ export function useCorteState() {
         }));
     });
 
+    const [replenishmentRequests, setReplenishmentRequests] = useState<CorteReplenishmentRequest[]>(() => {
+        const saved = localStorage.getItem(STORAGE_KEY_REPLENISHMENT);
+        return saved ? JSON.parse(saved) : [];
+    });
+
     useEffect(() => {
         localStorage.setItem(STORAGE_KEY_SESSIONS, JSON.stringify(sessions));
     }, [sessions]);
 
     useEffect(() => {
-        localStorage.setItem(STORAGE_KEY_EXECUTIONS, JSON.stringify(executions));
-    }, [executions]);
+        localStorage.setItem(STORAGE_KEY_PLANOS_CORTE, JSON.stringify(planosCorte));
+    }, [planosCorte]);
 
     useEffect(() => {
         localStorage.setItem(STORAGE_KEY_HISTORY, JSON.stringify(history));
     }, [history]);
 
+    useEffect(() => {
+        localStorage.setItem(STORAGE_KEY_REPLENISHMENT, JSON.stringify(replenishmentRequests));
+    }, [replenishmentRequests]);
+
     return {
-        executions, setExecutions,
+        planosCorte, setPlanosCorte,
         sessions, setSessions,
-        history, setHistory
+        history, setHistory,
+        replenishmentRequests, setReplenishmentRequests
     };
 }

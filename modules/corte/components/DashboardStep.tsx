@@ -1,19 +1,23 @@
 import React, { useState } from 'react';
-import { Scissors, PlayCircle, Pause, Plus, Trash2, LayoutGrid, List } from 'lucide-react';
-import { CorteMachineSession } from '../../../types';
+import { Scissors, PlayCircle, Pause, Plus, Trash2, LayoutGrid, List, AlertTriangle, ArrowRight } from 'lucide-react';
+import { CorteMachineSession, CorteReplenishmentRequest } from '../../../types';
 
 interface DashboardStepProps {
   sessions: Record<string, CorteMachineSession>;
-  executions: { id: string; label: string }[];
+  planosCorte: { id: string; label: string }[];
+  replenishmentRequests: CorteReplenishmentRequest[];
   onSelectGroup: (groupId: string) => void;
-  onDeleteExecution: (id: string) => void;
+  onDeletePlanoCorte: (id: string) => void;
+  onStartReplenishment: (req: CorteReplenishmentRequest) => void;
 }
 
 export const DashboardStep: React.FC<DashboardStepProps> = ({
   sessions,
-  executions,
+  planosCorte,
+  replenishmentRequests,
   onSelectGroup,
-  onDeleteExecution
+  onDeletePlanoCorte,
+  onStartReplenishment
 }) => {
   const [viewMode, setViewMode] = useState<'LIST' | 'BOARD'>('BOARD');
 
@@ -23,7 +27,7 @@ export const DashboardStep: React.FC<DashboardStepProps> = ({
         <div className="flex items-center gap-3">
           <div>
             <h2 className="text-4xl md:text-5xl font-black font-montserrat text-slate-800 dark:text-white tracking-tight">Corte</h2>
-            <p className="text-lg text-slate-500 dark:text-slate-400 font-medium mt-1">Selecione a execução de corte</p>
+            <p className="text-lg text-slate-500 dark:text-slate-400 font-medium mt-1">Selecione o plano de corte</p>
           </div>
         </div>
 
@@ -52,13 +56,78 @@ export const DashboardStep: React.FC<DashboardStepProps> = ({
             className="bg-brand-500 hover:bg-brand-600 text-slate-900 dark:text-white font-black px-4 xl:px-8 py-3 xl:py-4 rounded-2xl shadow-lg hover:shadow-xl transition-all flex items-center justify-center gap-3 group whitespace-nowrap"
           >
             <Plus className="group-hover:rotate-90 transition-transform" />
-            <span className="hidden md:inline">NOVA EXECUÇÃO</span>
-            <span className="md:hidden">NOVA</span>
+            <span className="hidden md:inline">NOVO PLANO</span>
+            <span className="md:hidden">NOVO</span>
           </button>
         </div>
       </div>
 
-      <div className={`flex ${viewMode === 'LIST' ? 'flex-col gap-10' : 'flex-col xl:flex-row gap-6 items-start overflow-x-auto pb-6'}`}>
+      {/* Reposições Solicitadas */}
+      {replenishmentRequests.filter(r => r.status !== 'COMPLETED').length > 0 && (
+        <div className="bg-amber-50 dark:bg-amber-900/10 border-2 border-amber-200 dark:border-amber-800/50 rounded-[2.5rem] p-6 md:p-8 animate-in slide-in-from-top-4 duration-500">
+          <div className="flex items-center gap-3 mb-6">
+            <div className="p-2 bg-amber-100 dark:bg-amber-900/50 rounded-xl text-amber-600 dark:text-amber-400">
+              <AlertTriangle size={24} />
+            </div>
+            <h3 className="text-xl font-black text-amber-800 dark:text-amber-200 uppercase tracking-widest">Reposições Solicitadas</h3>
+            <span className="flex-1 h-px bg-amber-200 dark:bg-amber-800/50" />
+            <span className="bg-amber-100 dark:bg-amber-900/50 text-amber-700 dark:text-amber-300 px-3 py-1 rounded-full text-sm font-black">
+              {replenishmentRequests.filter(r => r.status !== 'COMPLETED').length}
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+            {replenishmentRequests
+              .filter(r => r.status !== 'COMPLETED')
+              .map(req => (
+                <div key={req.id} className="bg-white dark:bg-slate-900 border border-amber-200 dark:border-amber-800 rounded-3xl p-5 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden group">
+                  <div className={`absolute top-0 left-0 w-2 h-full ${req.status === 'IN_PROGRESS' ? 'bg-emerald-500' : 'bg-amber-500'}`} />
+                  
+                  <div className="flex justify-between items-start mb-4">
+                    <div>
+                      <p className="text-[10px] font-black text-amber-600 dark:text-amber-500 uppercase tracking-widest">OP {req.opNumber}</p>
+                      <h4 className="text-xl font-black text-slate-800 dark:text-white mt-1">{req.size} • {req.quantity} pçs</h4>
+                    </div>
+                    <span className={`text-[10px] font-black px-2 py-1 rounded-lg uppercase ${req.status === 'IN_PROGRESS' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}`}>
+                      {req.status === 'IN_PROGRESS' ? 'Em Andamento' : 'Pendente'}
+                    </span>
+                  </div>
+
+                  <div className="space-y-2 mb-5">
+                    {req.color && (
+                        <div className="mb-2">
+                           <span className="text-[10px] font-black bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 px-2.5 py-1 rounded-lg uppercase tracking-widest">{req.color}</span>
+                        </div>
+                    )}
+                    <p className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wide">
+                      {req.part === 'COMPLETA' ? 'Peça Completa' : `Parte: ${req.part}`}
+                    </p>
+                    <p className="text-[10px] text-slate-400 font-medium truncate">
+                      {req.productNames.join(', ')}
+                    </p>
+                  </div>
+
+                  {req.status === 'PENDING' ? (
+                    <button 
+                      onClick={() => onStartReplenishment(req)}
+                      className="w-full bg-amber-500 hover:bg-amber-600 text-white font-black py-3 rounded-xl transition-all flex items-center justify-center gap-2 group-hover:scale-[1.02]"
+                    >
+                      <PlayCircle size={18} />
+                      INICIAR REPOSIÇÃO
+                    </button>
+                  ) : (
+                    <div className="flex items-center gap-2 text-emerald-500 font-black text-xs uppercase tracking-widest pt-2">
+                       <PlayCircle size={16} className="animate-pulse" />
+                       Executando no Hub
+                    </div>
+                  )}
+                </div>
+              ))}
+          </div>
+        </div>
+      )}
+
+      <div className={`flex ${viewMode === 'LIST' ?'flex-col gap-10' : 'flex-col xl:flex-row gap-6 items-start overflow-x-auto pb-6'}`}>
         {['PLANEJAMENTO', 'EM_PRODUCAO', 'FINALIZADA'].map(statusSection => {
           const sectionLabel = statusSection === 'PLANEJAMENTO' ? 'Em Planejamento' :
             statusSection === 'EM_PRODUCAO' ? 'Em Produção' : 'Finalizadas';
@@ -66,10 +135,10 @@ export const DashboardStep: React.FC<DashboardStepProps> = ({
           const sectionColor = statusSection === 'PLANEJAMENTO' ? 'text-blue-500' :
             statusSection === 'EM_PRODUCAO' ? 'text-amber-500' : 'text-emerald-500';
 
-          const filteredExecutions = executions.filter(group => {
+          const filteredExecutions = planosCorte.filter(group => {
             const session = sessions[group.id];
             // Backward compatibility: If no executionStatus exists, treat as PLANEJAMENTO unless it has a running operation
-            const isEmProducao = session?.operations?.some(o => ['RISCO', 'ENFESTO', 'CORTE', 'SIMPLE_CUT'].includes(o.status));
+            const isEmProducao = session?.execucoes?.some(o => ['RISCO', 'ENFESTO', 'CORTE', 'SIMPLE_CUT'].includes(o.status));
             const inferredStatus = session?.executionStatus || (isEmProducao ? 'EM_PRODUCAO' : 'PLANEJAMENTO');
             return inferredStatus === statusSection;
           });
@@ -87,22 +156,22 @@ export const DashboardStep: React.FC<DashboardStepProps> = ({
               {filteredExecutions.length === 0 ? (
                 <div className="p-8 border-2 border-dashed border-slate-200 dark:border-slate-800 dark:border-slate-700 rounded-[2.5rem] bg-slate-50 dark:bg-slate-950 dark:bg-slate-800/50 flex flex-col items-center justify-center text-center">
                   <Scissors className="text-slate-300 dark:text-slate-600 mb-3" size={32} />
-                  <p className="text-slate-500 dark:text-slate-400 font-medium">Nenhuma execução nesta etapa</p>
+                  <p className="text-slate-500 dark:text-slate-400 font-medium">Nenhum plano de corte nesta etapa</p>
                 </div>
               ) : (
                 <div className={viewMode === 'LIST' ? 'grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6' : 'flex flex-col gap-4'}>
                   {filteredExecutions.map(group => {
                     const session = sessions[group.id];
-                    const activeOp = session?.operations?.find(o => o.id === session.activeOperationId);
+                    const activeExecucao = session?.execucoes?.find(o => o.id === session.activeExecucaoId);
 
-                    const isEnfestoRunning = session?.status === 'ENFESTO' && (activeOp?.enfesto?.startTime || 0) > 0;
-                    const isCorteRunning = session?.status === 'CORTE' && (activeOp?.corte?.startTime || 0) > 0;
-                    const isSimpleRunning = session?.status === 'SIMPLE_CUT' && (activeOp?.simpleCut?.startTime || 0) > 0;
+                    const isEnfestoRunning = session?.status === 'ENFESTO' && (activeExecucao?.enfesto?.startTime || 0) > 0;
+                    const isCorteRunning = session?.status === 'CORTE' && (activeExecucao?.corte?.startTime || 0) > 0;
+                    const isSimpleRunning = session?.status === 'SIMPLE_CUT' && (activeExecucao?.simpleCut?.startTime || 0) > 0;
                     const isRunning = isEnfestoRunning || isCorteRunning || isSimpleRunning;
-                    const isPaused = session && activeOp && (
-                      (session.status === 'ENFESTO' && activeOp.enfesto?.isPaused) ||
-                      (session.status === 'CORTE' && activeOp.corte?.isPaused) ||
-                      (session.status === 'SIMPLE_CUT' && activeOp.simpleCut?.isPaused)
+                    const isPaused = session && activeExecucao && (
+                      (session.status === 'ENFESTO' && activeExecucao.enfesto?.isPaused) ||
+                      (session.status === 'CORTE' && activeExecucao.corte?.isPaused) ||
+                      (session.status === 'SIMPLE_CUT' && activeExecucao.simpleCut?.isPaused)
                     );
                     const hasContext = session && session.data && session.data.opNumbers && session.data.opNumbers.length > 0;
 
@@ -200,7 +269,7 @@ export const DashboardStep: React.FC<DashboardStepProps> = ({
                           <button
                             onClick={(e) => {
                               e.stopPropagation();
-                              onDeleteExecution(group.id);
+                              onDeletePlanoCorte(group.id);
                             }}
                             className="absolute top-4 right-4 p-2 bg-white dark:bg-slate-950 dark:bg-slate-800 text-slate-400 hover:text-red-500 rounded-full shadow-sm border border-slate-200 dark:border-slate-800 dark:border-slate-700 opacity-0 group-hover:opacity-100 transition-all z-10"
                           >

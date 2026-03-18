@@ -23,7 +23,7 @@ export const DemandSetupStep: React.FC<DemandSetupStepProps> = ({
   const [requesterName, setRequesterName] = useState('');
 
   // OPs
-  const [newOp, setNewOp] = useState('');
+  const [newExecucao, setNewOp] = useState('');
   const [opNumbers, setOpNumbers] = useState<string[]>([]);
 
   // Produtos
@@ -31,8 +31,8 @@ export const DemandSetupStep: React.FC<DemandSetupStepProps> = ({
   const [productNames, setProductNames] = useState<string[]>([]);
 
   const handleAddOP = () => {
-    if (newOp.trim() && !opNumbers.includes(newOp.trim())) {
-      setOpNumbers(prev => [...prev, newOp.trim()]);
+    if (newExecucao.trim() && !opNumbers.includes(newExecucao.trim())) {
+      setOpNumbers(prev => [...prev, newExecucao.trim()]);
       setNewOp('');
     }
   };
@@ -69,7 +69,7 @@ export const DemandSetupStep: React.FC<DemandSetupStepProps> = ({
         <button onClick={onCancel} className="p-2 hover:bg-slate-100 dark:hover:bg-slate-900 dark:hover:bg-slate-200 rounded-full transition-colors">
           <ArrowLeft size={24} />
         </button>
-        <h2 className="text-3xl font-black text-slate-800 dark:text-white">Nova Execução de Corte</h2>
+        <h2 className="text-3xl font-black text-slate-800 dark:text-white">Novo Plano de Corte</h2>
       </div>
 
       <div className="bg-white dark:bg-slate-950 dark:bg-slate-800 rounded-[2.5rem] shadow-sm border border-slate-200 dark:border-slate-800 dark:border-slate-700 p-8 space-y-8">
@@ -99,7 +99,7 @@ export const DemandSetupStep: React.FC<DemandSetupStepProps> = ({
             <div className="flex gap-2">
               <input
                 type="number"
-                value={newOp}
+                value={newExecucao}
                 onChange={(e) => setNewOp(e.target.value)}
                 placeholder="Ex: 12345"
                 className="w-full bg-slate-50 dark:bg-slate-950 dark:bg-slate-100 border-2 border-slate-100 dark:border-slate-700 rounded-2xl px-4 py-3 font-bold focus:border-brand-500 outline-none transition-all placeholder:text-slate-400"
@@ -107,7 +107,7 @@ export const DemandSetupStep: React.FC<DemandSetupStepProps> = ({
               />
               <button
                 onClick={handleAddOP}
-                disabled={!newOp.trim()}
+                disabled={!newExecucao.trim()}
                 className="bg-brand-500 hover:bg-brand-600 disabled:bg-slate-200 disabled:text-slate-400 text-slate-900 dark:text-white rounded-2xl w-14 flex items-center justify-center transition-colors"
                 title="Adicionar OP"
               >
@@ -179,7 +179,7 @@ export const DemandSetupStep: React.FC<DemandSetupStepProps> = ({
               className="bg-brand-500 hover:bg-brand-600 text-slate-900 dark:text-white font-black px-12 py-5 rounded-2xl shadow-lg hover:shadow-xl transition-all flex items-center gap-3 group"
             >
               <CheckCircle2 size={24} />
-              CRIAR EXECUÇÃO
+              CRIAR PLANO
             </button>
           </div>
         )}

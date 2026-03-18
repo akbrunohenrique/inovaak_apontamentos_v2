@@ -1,33 +1,35 @@
 import React, { useState } from 'react';
-import { Layers, Zap, ArrowLeft, FileText, User, Package, Scissors, Clock, CheckCircle2, Play, PauseCircle, LayoutGrid, List, Eye } from 'lucide-react';
-import { CorteProductionData, CorteFinishedRecord, CorteOperation } from '../../../types';
+import { Layers, Zap, ArrowLeft, FileText, User, Package, Scissors, Clock, CheckCircle2, Play, PauseCircle, LayoutGrid, List, Eye, Copy } from 'lucide-react';
+import { CorteProductionData, CorteFinishedRecord, CorteExecucao } from '../../../types';
 import { ConfirmModal } from '../../../components/ConfirmModal';
 import { AlertModal } from '../../../components/AlertModal';
-import { RecordDetailsModal } from '../../../components/RecordDetailsModal';
+import { CorteExecutionDetailsModal } from './CorteExecutionDetailsModal';
 
 interface ExecutionHubStepProps {
-    executionId: string;
+    planoCorteId: string;
     sessionData: CorteProductionData;
     executionStatus?: 'PLANEJAMENTO' | 'EM_PRODUCAO' | 'FINALIZADA';
-    operations?: CorteOperation[];
+    execucoes?: CorteExecucao[];
     history: CorteFinishedRecord[];
     onStartStandard: () => void;
     onStartSimple: () => void;
-    onResumeOperation?: (id: string) => void;
-    onFinishExecution: () => void;
+    onResumeExecucao?: (id: string) => void;
+    onCloneExecucao?: (execId: string) => void;
+    onFinishPlanoCorte: () => void;
     onBack: () => void;
 }
 
 export const ExecutionHubStep: React.FC<ExecutionHubStepProps> = ({
-    executionId,
+    planoCorteId,
     sessionData,
     executionStatus,
-    operations = [],
+    execucoes = [],
     history,
     onStartStandard,
     onStartSimple,
-    onResumeOperation,
-    onFinishExecution,
+    onResumeExecucao,
+    onCloneExecucao,
+    onFinishPlanoCorte,
     onBack
 }) => {
     const [viewMode, setViewMode] = useState<'BOARD' | 'LIST'>('BOARD');
@@ -42,10 +44,10 @@ export const ExecutionHubStep: React.FC<ExecutionHubStepProps> = ({
         setShowDetailsModal(true);
     };
 
-    const executionHistory = history.filter(r => r.executionId === executionId);
+    const executionHistory = history.filter(r => r.planoCorteId === planoCorteId);
 
-    const plannedOps = operations.filter(o => o.status === 'PLANNED');
-    const activeOps = operations.filter(o => ['RISCO', 'ENFESTO', 'CORTE', 'SIMPLE_CUT'].includes(o.status));
+    const plannedOps = execucoes.filter(o => o.status === 'PLANNED');
+    const activeOps = execucoes.filter(o => ['RISCO', 'ENFESTO', 'CORTE', 'SIMPLE_CUT'].includes(o.status));
 
     const hasRunningOperations = activeOps.length > 0;
 
@@ -63,9 +65,9 @@ export const ExecutionHubStep: React.FC<ExecutionHubStepProps> = ({
             return;
         }
 
-        const totalOps = operations.length + executionHistory.length;
+        const totalOps = execucoes.length + executionHistory.length;
         if (totalOps === 0) {
-            setValidationAlert('Não é possível finalizar uma execução de corte sem registrar ao menos 1 sub-corte (Padrão ou Expresso).');
+            setValidationAlert('Não é possível finalizar um plano de corte de corte sem registrar ao menos 1 sub-corte (Padrão ou Expresso).');
             return;
         }
 
@@ -82,7 +84,7 @@ export const ExecutionHubStep: React.FC<ExecutionHubStepProps> = ({
         }
     };
 
-    const renderOperationCard = (op: CorteOperation, variant: 'planned' | 'active' | 'finished', record?: CorteFinishedRecord, idx?: number) => {
+    const renderOperationCard = (op: CorteExecucao, variant: 'planned' | 'active' | 'finished', record?: CorteFinishedRecord, idx?: number) => {
         if (variant === 'finished' && record) {
             const isStandard = record.type === 'STANDARD';
             const totalDuration = isStandard
@@ -110,7 +112,7 @@ export const ExecutionHubStep: React.FC<ExecutionHubStepProps> = ({
                     </div>
                     <h4 className="font-bold text-xs text-slate-700 dark:text-slate-300 mb-2">
                         <span className="text-[10px] font-black tracking-widest text-slate-400 block mb-1">ID: {record.id.substring(0, 4).toUpperCase()}</span>
-                        {record.products?.length > 0 ? record.products.join(', ') : 'Operação #' + ((idx || 0) + 1)}
+                        {record.products?.length > 0 ? record.products.join(', ') : 'Execução #' + ((idx || 0) + 1)}
                     </h4>
                     <div className="flex justify-between items-center text-[10px] text-slate-500 dark:text-slate-400">
                         <span>{record.date}</span>
@@ -137,14 +139,25 @@ export const ExecutionHubStep: React.FC<ExecutionHubStepProps> = ({
                     </div>
                     <h4 className="font-bold text-sm text-slate-800 dark:text-white mb-4 line-clamp-2">
                         <span className="text-[10px] font-black tracking-widest text-slate-400 block mb-1">ID: {op.id.substring(0, 4).toUpperCase()}</span>
-                        {op.data.products?.length > 0 ? op.data.products.join(', ') : 'Nova Operação'}
+                        {op.data.products?.length > 0 ? op.data.products.join(', ') : 'Nova Execução'}
                     </h4>
-                    <button
-                        onClick={() => onResumeOperation && onResumeOperation(op.id)}
-                        className="w-full bg-slate-100 dark:bg-slate-900 hover:bg-brand-500 dark:bg-slate-700 dark:hover:bg-brand-500 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white text-xs font-black py-2.5 rounded-xl transition-colors flex items-center justify-center gap-2"
-                    >
-                        <Play size={14} /> INICIAR
-                    </button>
+                    <div className="flex gap-2">
+                        <button
+                            onClick={() => onResumeExecucao && onResumeExecucao(op.id)}
+                            className="flex-1 bg-slate-100 dark:bg-slate-900 hover:bg-brand-500 dark:bg-slate-700 dark:hover:bg-brand-500 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white text-xs font-black py-2.5 rounded-xl transition-colors flex items-center justify-center gap-2"
+                        >
+                            <Play size={14} /> INICIAR
+                        </button>
+                        {executionStatus !== 'FINALIZADA' && onCloneExecucao && (
+                            <button
+                                onClick={() => onCloneExecucao(op.id)}
+                                className="bg-slate-100 dark:bg-slate-900 hover:bg-violet-500 dark:bg-slate-700 dark:hover:bg-violet-500 text-slate-500 dark:text-slate-400 hover:text-white text-xs font-black py-2.5 px-3 rounded-xl transition-colors flex items-center justify-center"
+                                title="Clonar execução"
+                            >
+                                <Copy size={14} />
+                            </button>
+                        )}
+                    </div>
                 </div>
             );
         }
@@ -173,7 +186,7 @@ export const ExecutionHubStep: React.FC<ExecutionHubStepProps> = ({
                     {op.data.products?.length > 0 ? op.data.products.join(', ') : (op.type === 'STANDARD' ? 'Corte Padrão' : 'Corte Expresso')}
                 </h4>
                 <button
-                    onClick={() => onResumeOperation && onResumeOperation(op.id)}
+                    onClick={() => onResumeExecucao && onResumeExecucao(op.id)}
                     className="w-full bg-brand-50 hover:bg-brand-500 dark:bg-brand-900/20 dark:hover:bg-brand-500 text-brand-700 hover:text-slate-900 dark:hover:text-white text-xs font-black py-2.5 rounded-xl transition-colors flex items-center justify-center gap-2 border border-brand-200 hover:border-transparent dark:border-brand-500/30"
                 >
                     <Play size={14} /> CONTINUAR
@@ -183,7 +196,7 @@ export const ExecutionHubStep: React.FC<ExecutionHubStepProps> = ({
     };
 
     // ---- LIST VIEW HELPERS ----
-    const renderListRow = (op: CorteOperation, variant: 'planned' | 'active') => {
+    const renderListRow = (op: CorteExecucao, variant: 'planned' | 'active') => {
         const isPaused = variant === 'active' && (
             (op.status === 'ENFESTO' && op.enfesto?.isPaused) ||
             (op.status === 'CORTE' && op.corte?.isPaused) ||
@@ -201,7 +214,7 @@ export const ExecutionHubStep: React.FC<ExecutionHubStepProps> = ({
                 <div className="flex-1 min-w-0">
                     <p className="text-sm font-bold text-slate-800 dark:text-white truncate">
                         <span className="text-[10px] font-black text-slate-400 mr-2">#{op.id.substring(0, 4).toUpperCase()}</span>
-                        {op.data.products?.length > 0 ? op.data.products.join(', ') : (variant === 'planned' ? 'Nova Operação' : op.type === 'STANDARD' ? 'Corte Padrão' : 'Corte Expresso')}
+                        {op.data.products?.length > 0 ? op.data.products.join(', ') : (variant === 'planned' ? 'Nova Execução' : op.type === 'STANDARD' ? 'Corte Padrão' : 'Corte Expresso')}
                     </p>
                     <div className="flex items-center gap-2 mt-0.5">
                         <span className="text-[10px] font-bold text-slate-400 uppercase">{op.type === 'STANDARD' ? 'Padrão' : 'Expresso'}</span>
@@ -215,15 +228,26 @@ export const ExecutionHubStep: React.FC<ExecutionHubStepProps> = ({
                         )}
                     </div>
                 </div>
-                <button
-                    onClick={() => onResumeOperation && onResumeOperation(op.id)}
-                    className={`shrink-0 px-4 py-2 rounded-xl text-xs font-black transition-colors flex items-center gap-2 ${variant === 'planned'
-                        ? 'bg-slate-100 dark:bg-slate-900 hover:bg-brand-500 dark:bg-slate-700 dark:hover:bg-brand-500 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
-                        : 'bg-brand-50 hover:bg-brand-500 dark:bg-brand-900/20 dark:hover:bg-brand-500 text-brand-700 hover:text-slate-900 dark:hover:text-white border border-brand-200 hover:border-transparent dark:border-brand-500/30'
-                        }`}
-                >
-                    <Play size={12} /> {variant === 'planned' ? 'INICIAR' : 'CONTINUAR'}
-                </button>
+                <div className="flex items-center gap-2 shrink-0">
+                    {variant === 'planned' && executionStatus !== 'FINALIZADA' && onCloneExecucao && (
+                        <button
+                            onClick={() => onCloneExecucao(op.id)}
+                            className="px-3 py-2 rounded-xl text-xs font-black transition-colors flex items-center gap-1.5 bg-slate-100 dark:bg-slate-900 hover:bg-violet-500 dark:bg-slate-700 dark:hover:bg-violet-500 text-slate-500 dark:text-slate-400 hover:text-white"
+                            title="Clonar execução"
+                        >
+                            <Copy size={12} />
+                        </button>
+                    )}
+                    <button
+                        onClick={() => onResumeExecucao && onResumeExecucao(op.id)}
+                        className={`px-4 py-2 rounded-xl text-xs font-black transition-colors flex items-center gap-2 ${variant === 'planned'
+                            ? 'bg-slate-100 dark:bg-slate-900 hover:bg-brand-500 dark:bg-slate-700 dark:hover:bg-brand-500 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                            : 'bg-brand-50 hover:bg-brand-500 dark:bg-brand-900/20 dark:hover:bg-brand-500 text-brand-700 hover:text-slate-900 dark:hover:text-white border border-brand-200 hover:border-transparent dark:border-brand-500/30'
+                            }`}
+                    >
+                        <Play size={12} /> {variant === 'planned' ? 'INICIAR' : 'CONTINUAR'}
+                    </button>
+                </div>
             </div>
         );
     };
@@ -246,7 +270,7 @@ export const ExecutionHubStep: React.FC<ExecutionHubStepProps> = ({
                 <div className="flex-1 min-w-0">
                     <p className="text-sm font-bold text-slate-700 dark:text-slate-300 truncate">
                         <span className="text-[10px] font-black text-slate-400 mr-2">#{record.id.substring(0, 4).toUpperCase()}</span>
-                        {record.products?.length > 0 ? record.products.join(', ') : 'Operação #' + (idx + 1)}
+                        {record.products?.length > 0 ? record.products.join(', ') : 'Execução #' + (idx + 1)}
                     </p>
                     <div className="flex items-center gap-2 mt-0.5">
                         <span className="text-[10px] text-slate-400">{record.date}</span>
@@ -274,9 +298,9 @@ export const ExecutionHubStep: React.FC<ExecutionHubStepProps> = ({
                         <ArrowLeft size={24} />
                     </button>
                     <div>
-                        <h2 className="text-3xl font-black text-slate-800 dark:text-white">{executionId}</h2>
+                        <h2 className="text-3xl font-black text-slate-800 dark:text-white">{planoCorteId}</h2>
                         <div className="flex items-center gap-3 mt-1">
-                            <p className="text-sm text-slate-500 dark:text-slate-400">Painel da Execução</p>
+                            <p className="text-sm text-slate-500 dark:text-slate-400">Painel do Plano de Corte</p>
                             {executionStatus === 'PLANEJAMENTO' && <span className="text-[10px] font-bold text-blue-600 dark:text-blue-400 bg-blue-100 dark:bg-blue-900/30 px-2 py-0.5 rounded-md uppercase tracking-wider">PLANEJAMENTO</span>}
                             {executionStatus === 'EM_PRODUCAO' && <span className="text-[10px] font-bold text-amber-600 dark:text-amber-400 bg-amber-100 dark:bg-amber-900/30 px-2 py-0.5 rounded-md uppercase tracking-wider">EM PRODUÇÃO</span>}
                             {executionStatus === 'FINALIZADA' && <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-100 dark:bg-emerald-900/30 px-2 py-0.5 rounded-md uppercase tracking-wider">FINALIZADA</span>}
@@ -308,13 +332,13 @@ export const ExecutionHubStep: React.FC<ExecutionHubStepProps> = ({
                             onClick={handleFinishClick}
                             className="bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-900/20 dark:hover:bg-emerald-900/40 text-emerald-700 dark:text-emerald-400 font-bold text-sm uppercase tracking-widest px-4 py-2 rounded-xl transition-colors border border-emerald-200 dark:border-emerald-800 flex items-center gap-2"
                         >
-                            <CheckCircle2 size={18} /> Finalizar Execução
+                            <CheckCircle2 size={18} /> Finalizar Plano de Corte
                         </button>
                     )}
                 </div>
             </div>
 
-            {/* Dados da Execução */}
+            {/* Dados do Plano de Corte */}
             <div className="bg-white dark:bg-slate-950 dark:bg-slate-800 rounded-[2rem] shadow-sm border border-slate-200 dark:border-slate-800 dark:border-slate-700 p-6">
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                     <div className="flex items-center gap-3">
@@ -393,7 +417,7 @@ export const ExecutionHubStep: React.FC<ExecutionHubStepProps> = ({
                         <div className="space-y-3">
                             {activeOps.map(op => renderOperationCard(op, 'active'))}
                             {activeOps.length === 0 && (
-                                <div className="text-center py-8 text-slate-400 text-sm font-medium">Nenhuma operação em andamento</div>
+                                <div className="text-center py-8 text-slate-400 text-sm font-medium">Nenhum plano de corte em andamento</div>
                             )}
                         </div>
                     </div>
@@ -406,9 +430,9 @@ export const ExecutionHubStep: React.FC<ExecutionHubStepProps> = ({
                         </div>
                         <div className="space-y-3">
                             {executionHistory.length === 0 ? (
-                                <div className="text-center py-8 text-slate-400 text-sm font-medium">Nenhuma operação concluída</div>
+                                <div className="text-center py-8 text-slate-400 text-sm font-medium">Nenhum plano de corte concluída</div>
                             ) : (
-                                executionHistory.map((record, idx) => renderOperationCard({} as CorteOperation, 'finished', record, idx))
+                                executionHistory.map((record, idx) => renderOperationCard({} as CorteExecucao, 'finished', record, idx))
                             )}
                         </div>
                     </div>
@@ -469,7 +493,7 @@ export const ExecutionHubStep: React.FC<ExecutionHubStepProps> = ({
                         </div>
                         <div className="space-y-2">
                             {executionHistory.length === 0 ? (
-                                <div className="text-center py-6 text-slate-400 text-sm font-medium bg-slate-50 dark:bg-slate-950 dark:bg-slate-800/50 rounded-xl border border-dashed border-slate-200 dark:border-slate-800 dark:border-slate-700">Nenhuma operação concluída</div>
+                                <div className="text-center py-6 text-slate-400 text-sm font-medium bg-slate-50 dark:bg-slate-950 dark:bg-slate-800/50 rounded-xl border border-dashed border-slate-200 dark:border-slate-800 dark:border-slate-700">Nenhum plano de corte concluída</div>
                             ) : (
                                 executionHistory.map((record, idx) => renderHistoryListRow(record, idx))
                             )}
@@ -481,20 +505,20 @@ export const ExecutionHubStep: React.FC<ExecutionHubStepProps> = ({
             {/* Modals */}
             <ConfirmModal
                 isOpen={showFinishConfirm}
-                title="Finalizar Execução?"
-                message="Tem certeza que deseja finalizar esta execução? Nenhuma nova operação poderá ser adicionada."
+                title="Finalizar Plano de Corte?"
+                message="Tem certeza que deseja finalizar este plano de corte? Nenhuma nova execução poderá ser adicionada."
                 confirmText="Finalizar"
                 onConfirm={() => {
                     setShowFinishConfirm(false);
-                    onFinishExecution();
+                    onFinishPlanoCorte();
                 }}
                 onCancel={() => setShowFinishConfirm(false)}
             />
 
             <AlertModal
                 isOpen={showBlockedAlert}
-                title="Operações em andamento"
-                message="Existem operações em andamento. Finalize ou pause todas as operações antes de encerrar a execução."
+                title="Execuções em andamento"
+                message="Existem execuções em andamento. Finalize ou pause todas as operações antes de encerrar o plano de corte."
                 onClose={() => setShowBlockedAlert(false)}
             />
 
@@ -505,11 +529,10 @@ export const ExecutionHubStep: React.FC<ExecutionHubStepProps> = ({
                 onClose={() => setValidationAlert(null)}
             />
 
-            <RecordDetailsModal
+            <CorteExecutionDetailsModal
                 isOpen={showDetailsModal}
                 record={selectedRecord}
                 onClose={() => setShowDetailsModal(false)}
-                title="Detalhes do Corte"
             />
         </div>
     );

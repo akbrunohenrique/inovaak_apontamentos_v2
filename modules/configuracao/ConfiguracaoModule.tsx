@@ -20,20 +20,8 @@ export const ConfiguracaoModule: React.FC<ConfiguracaoModuleProps> = ({ onBack }
   const [activeTab, setActiveTab] = useState<Tab>('OPERATORS');
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 dark:bg-slate-50 text-slate-900 dark:text-white dark:text-slate-100 font-sans">
-      {/* Header */}
-      <header className="bg-white dark:bg-slate-950 dark:bg-slate-100 border-b border-slate-200 dark:border-slate-800 sticky top-0 z-10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-4">
-            <Button variant="outline" onClick={onBack} className="p-2 border-none hover:bg-slate-100 dark:hover:bg-slate-900 dark:hover:bg-slate-200">
-              <ArrowLeft className="h-6 w-6" />
-            </Button>
-            <h1 className="text-xl font-bold text-slate-900 dark:text-white">Configurações</h1>
-          </div>
-        </div>
-      </header>
-
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div className="bg-transparent text-slate-900 dark:text-white font-sans">
+      <main className="max-w-7xl mx-auto py-4">
         <div className="flex flex-col md:flex-row gap-6">
           {/* Sidebar Navigation */}
           <nav className="w-full md:w-64 flex-shrink-0 space-y-2">

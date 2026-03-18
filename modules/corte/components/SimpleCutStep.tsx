@@ -50,11 +50,14 @@ export const SimpleCutStep: React.FC<SimpleCutStepProps> = ({
 
   // Find the product to get its mold parts
   const moldParts = useMemo(() => {
+    let parts: string[] = [];
     if (sessionData.selectedParts && sessionData.selectedParts.length > 0) {
-      return sessionData.selectedParts;
+      parts = sessionData.selectedParts;
+    } else {
+      const matchedProduct = productsList.find((p: Product) => sessionData.products.includes(p.name));
+      parts = matchedProduct?.moldParts ? matchedProduct.moldParts.split(',').map((p: string) => p.trim()) : [];
     }
-    const matchedProduct = productsList.find((p: Product) => sessionData.products.includes(p.name));
-    return matchedProduct?.moldParts ? matchedProduct.moldParts.split(',').map((p: string) => p.trim()) : [];
+    return ['Peça Completa', ...parts];
   }, [sessionData.selectedParts, sessionData.products, productsList]);
 
   if (!execution?.startTime) {

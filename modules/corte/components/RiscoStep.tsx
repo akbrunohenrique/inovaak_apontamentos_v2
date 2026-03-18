@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { PlayCircle, ArrowLeft, AlertTriangle, CheckCircle2, Trash2, Plus } from 'lucide-react';
+import { PlayCircle, ArrowLeft, AlertTriangle, CheckCircle2, Trash2, Plus, ChevronRight, ChevronLeft } from 'lucide-react';
 import { CorteProductionData } from '../../../types';
 import { Operator, Product } from '../../../services/configService';
 import { Button } from '../../../components/Button';
@@ -42,6 +42,20 @@ export const RiscoStep: React.FC<RiscoStepProps> = ({
   fabricColorVariations
 }) => {
   const [showCancelModal, setShowCancelModal] = useState(false);
+  const [currentStep, setCurrentStep] = useState(1);
+
+  const steps = [
+    { id: 1, title: 'Identificação' },
+    { id: 2, title: 'Matéria Prima' },
+    { id: 3, title: 'Grade' },
+    { id: 4, title: 'Encaixe' },
+    { id: 5, title: 'Blocos' },
+    { id: 6, title: 'Resumo' },
+    { id: 7, title: 'Finalizar' }
+  ];
+
+  const handleNextStep = () => setCurrentStep(prev => Math.min(prev + 1, steps.length));
+  const handlePrevStep = () => setCurrentStep(prev => Math.max(prev - 1, 1));
 
   const {
     data,
@@ -108,8 +122,36 @@ export const RiscoStep: React.FC<RiscoStepProps> = ({
 
       <div className="max-w-5xl mx-auto space-y-6">
 
+        {/* Stepper Header */}
+        <div className="bg-slate-100 dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex items-center justify-between overflow-x-auto hide-scrollbar">
+          {steps.map((step, index) => (
+            <React.Fragment key={step.id}>
+              <div 
+                className={`flex flex-col items-center justify-center gap-2 cursor-pointer min-w-[80px] group transition-all`}
+                onClick={() => setCurrentStep(step.id)}
+              >
+                <div className={`w-10 h-10 rounded-full flex items-center justify-center font-black text-sm transition-all duration-300 ${currentStep === step.id ? 'bg-brand-500 text-slate-900 shadow-lg shadow-brand-500/30 scale-110' : currentStep > step.id ? 'bg-brand-500/20 text-brand-500' : 'bg-slate-200 dark:bg-slate-800 text-slate-400 group-hover:bg-slate-300 dark:group-hover:bg-slate-700'}`}>
+                  {step.id}
+                </div>
+                <span className={`text-[10px] font-bold uppercase tracking-wider text-center transition-colors ${currentStep === step.id ? 'text-brand-500' : currentStep > step.id ? 'text-slate-500 dark:text-slate-400' : 'text-slate-500'}`}>
+                  {step.title}
+                </span>
+              </div>
+              {index < steps.length - 1 && (
+                <div className="flex-1 min-w-[20px] mx-2 h-[2px] rounded-full overflow-hidden bg-slate-200 dark:bg-slate-800">
+                  <div className={`h-full bg-brand-500 transition-all duration-500 ${currentStep > step.id ? 'w-full' : 'w-0'}`} />
+                </div>
+              )}
+            </React.Fragment>
+          ))}
+        </div>
+
+        {/* Step Content */}
+        <div className="relative min-h-[400px]">
+
         {/* 1. Identificação do Risco */}
-        <section className="bg-slate-100 dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-xl">
+        {currentStep === 1 && (
+        <section className="bg-slate-100 dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-xl animate-in fade-in slide-in-from-right-8 duration-300">
           <div className="flex items-center gap-2 mb-6">
             <div className="w-6 h-6 rounded-full bg-brand-500/20 text-brand-500 flex items-center justify-center font-bold text-xs">1</div>
             <h3 className="text-sm font-black text-slate-800 dark:text-white uppercase tracking-wider">Identificação do Risco</h3>
@@ -169,9 +211,11 @@ export const RiscoStep: React.FC<RiscoStepProps> = ({
             </div>
           )}
         </section>
+        )}
 
         {/* 2. Matéria Prima do Risco */}
-        <section className="bg-slate-100 dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-xl">
+        {currentStep === 2 && (
+        <section className="bg-slate-100 dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-xl animate-in fade-in slide-in-from-right-8 duration-300">
           <div className="flex items-center gap-2 mb-4">
             <div className="w-6 h-6 rounded-full bg-brand-500/20 text-brand-500 flex items-center justify-center font-bold text-xs">2</div>
             <h3 className="text-sm font-black text-slate-800 dark:text-white uppercase tracking-wider">Matéria Prima do Risco</h3>
@@ -261,9 +305,11 @@ export const RiscoStep: React.FC<RiscoStepProps> = ({
             </div>
           </div>
         </section>
+        )}
 
         {/* 3. Grade do Risco */}
-        <section className="bg-slate-100 dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-xl">
+        {currentStep === 3 && (
+        <section className="bg-slate-100 dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-xl animate-in fade-in slide-in-from-right-8 duration-300">
           <div className="flex items-center gap-2 mb-4">
             <div className="w-6 h-6 rounded-full bg-brand-500/20 text-brand-500 flex items-center justify-center font-bold text-xs">3</div>
             <h3 className="text-sm font-black text-slate-800 dark:text-white uppercase tracking-wider">Grade do Risco</h3>
@@ -286,9 +332,11 @@ export const RiscoStep: React.FC<RiscoStepProps> = ({
             handleRemoveGridItem={handleRemoveGridItem}
           />
         </section>
+        )}
 
         {/* 4. Detalhe do Encaixe */}
-        <section className="bg-slate-100 dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-xl">
+        {currentStep === 4 && (
+        <section className="bg-slate-100 dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-xl animate-in fade-in slide-in-from-right-8 duration-300">
           <div className="flex items-center gap-2 mb-4">
             <div className="w-6 h-6 rounded-full bg-brand-500/20 text-brand-500 flex items-center justify-center font-bold text-xs">4</div>
             <h3 className="text-sm font-black text-slate-800 dark:text-white uppercase tracking-wider">Detalhe do Encaixe</h3>
@@ -323,9 +371,11 @@ export const RiscoStep: React.FC<RiscoStepProps> = ({
             )}
           </div>
         </section>
+        )}
 
         {/* 5. Configuração de Blocos */}
-        <section className="bg-slate-100 dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-xl">
+        {currentStep === 5 && (
+        <section className="bg-slate-100 dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-xl animate-in fade-in slide-in-from-right-8 duration-300">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2">
               <div className="w-6 h-6 rounded-full bg-brand-500/20 text-brand-500 flex items-center justify-center font-bold text-xs">5</div>
@@ -348,15 +398,17 @@ export const RiscoStep: React.FC<RiscoStepProps> = ({
             calculateBlockPieces={calculateBlockPieces}
           />
         </section>
+        )}
 
         {/* 6. Resumo do Planejamento */}
-        {data.grid.length > 0 && data.blocks.length > 0 && (
-          <section className="bg-slate-100 dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-xl">
+        {currentStep === 6 && (
+          <section className="bg-slate-100 dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-xl animate-in fade-in slide-in-from-right-8 duration-300">
             <div className="flex items-center gap-2 mb-4">
               <div className="w-6 h-6 rounded-full bg-brand-500/20 text-brand-500 flex items-center justify-center font-bold text-xs">6</div>
               <h3 className="text-sm font-black text-slate-800 dark:text-white uppercase tracking-wider">Resumo do Planejamento</h3>
             </div>
 
+            {data.grid.length > 0 && data.blocks.length > 0 ? (
             <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
               {(() => {
                 const selectedColors = data.materiaPrima?.selectedColors || [];
@@ -463,11 +515,21 @@ export const RiscoStep: React.FC<RiscoStepProps> = ({
                 );
               })()}
             </div>
+            ) : (
+                <div className="p-8 mt-4 text-center text-slate-500 dark:text-slate-400 bg-slate-200/50 dark:bg-slate-800/50 rounded-xl border border-dashed border-slate-300 dark:border-slate-700">
+                   Adicione itens na grade e crie os blocos para visualizar o resumo.
+                </div>
+            )}
           </section>
         )}
 
         {/* 7. Observações e Finalizar */}
-        <section className="bg-slate-100 dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-xl">
+        {currentStep === 7 && (
+        <section className="bg-slate-100 dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-xl animate-in fade-in slide-in-from-right-8 duration-300">
+          <div className="flex items-center gap-2 mb-4">
+            <div className="w-6 h-6 rounded-full bg-brand-500/20 text-brand-500 flex items-center justify-center font-bold text-xs">7</div>
+            <h3 className="text-sm font-black text-slate-800 dark:text-white uppercase tracking-wider">Observações e Finalizar</h3>
+          </div>
           <label className="block text-[10px] font-bold text-slate-600 dark:text-slate-400 uppercase mb-2">Observações Gerais</label>
           <textarea
             value={data.observations || ''}
@@ -475,25 +537,47 @@ export const RiscoStep: React.FC<RiscoStepProps> = ({
             className="w-full bg-slate-200 dark:bg-slate-800 border-none rounded-xl px-4 py-3 text-sm text-slate-900 dark:text-white font-medium focus:ring-2 focus:ring-brand-500 outline-none placeholder:text-slate-600 resize-none h-24 mb-6"
             placeholder="Anotações importantes, ressalvas sobre o tecido, defeitos esperados, etc."
           />
-
-          {isStarted ? (
-            <button
-              onClick={handleFinish}
-              className="w-full bg-brand-500 hover:bg-brand-600 text-slate-950 dark:text-slate-50 font-black text-xl py-5 rounded-2xl shadow-xl hover:shadow-brand-500/20 hover:-translate-y-1 transition-all flex items-center justify-center gap-3"
-            >
-              <CheckCircle2 size={24} className="text-slate-950 dark:text-slate-50" />
-              FINALIZAR RISCO
-            </button>
-          ) : (
-            <button
-              onClick={handleStart}
-              className="w-full bg-brand-500 hover:bg-brand-600 text-slate-950 dark:text-slate-50 font-black text-xl py-5 rounded-2xl shadow-xl hover:shadow-brand-500/20 hover:-translate-y-1 transition-all flex items-center justify-center gap-3"
-            >
-              <PlayCircle size={24} className="text-slate-950 dark:text-slate-50" />
-              INICIAR RISCO
-            </button>
-          )}
         </section>
+        )}
+
+        </div> {/* End Step Content */}
+
+        {/* Stepper Navigation */}
+        <div className="flex justify-between items-center pt-4 border-t border-slate-200 dark:border-slate-800">
+          <Button
+            variant="secondary"
+            onClick={handlePrevStep}
+            disabled={currentStep === 1}
+            className={`flex items-center gap-2 bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-white hover:bg-slate-300 dark:hover:bg-slate-700 border-none transition-all ${currentStep === 1 ? 'opacity-0 pointer-events-none' : ''}`}
+          >
+            <ChevronLeft size={18} /> Anterior
+          </Button>
+
+          {currentStep < steps.length ? (
+            <Button
+              onClick={handleNextStep}
+              className="flex items-center gap-2 bg-brand-500 hover:bg-brand-600 text-slate-900 font-bold border-none transition-all shadow-xl shadow-brand-500/20"
+            >
+              Próximo <ChevronRight size={18} />
+            </Button>
+          ) : (
+            isStarted ? (
+              <Button
+                onClick={handleFinish}
+                className="flex items-center gap-2 bg-brand-500 hover:bg-brand-600 text-slate-950 font-black border-none px-6 shadow-xl shadow-brand-500/20"
+              >
+                <CheckCircle2 size={18} /> FINALIZAR RISCO
+              </Button>
+            ) : (
+              <Button
+                onClick={handleStart}
+                className="flex items-center gap-2 bg-brand-500 hover:bg-brand-600 text-slate-950 font-black border-none px-6 shadow-xl shadow-brand-500/20"
+              >
+                <PlayCircle size={18} /> INICIAR RISCO
+              </Button>
+            )
+          )}
+        </div>
 
       </div>
 

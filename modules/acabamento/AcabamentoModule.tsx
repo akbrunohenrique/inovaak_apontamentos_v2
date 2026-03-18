@@ -10,7 +10,7 @@ import { SetupStep } from './components/SetupStep';
 import { RunningStep } from './components/RunningStep';
 import { HistoryView } from './components/HistoryView';
 import { EXECUTION_GROUPS } from './constants';
-import { syncToGoogleSheet, fetchAcabamentoHistory } from '../../services/sheetService';
+import { API } from '../../services/repositories/api';
 import { getConfig, getProducts, Operator, Product, MachineInfo, ApplicationInfo, SizeGrid } from '../../services/configService';
 import {
   ProductionContext,
@@ -119,7 +119,7 @@ export const AcabamentoModule: React.FC<AcabamentoModuleProps> = ({ onBack }) =>
   const handleFetchRemoteHistory = async () => {
     setIsFetching(true);
     try {
-      const remoteData = await fetchAcabamentoHistory();
+      const remoteData = await API.acabamento.getHistory();
       if (remoteData && remoteData.length > 0) {
         // Mesclar com o histórico local, evitando duplicatas por ID
         setHistory(prev => {
@@ -322,7 +322,7 @@ export const AcabamentoModule: React.FC<AcabamentoModuleProps> = ({ onBack }) =>
     });
 
     setIsSyncing(record.id);
-    const result = await syncToGoogleSheet(record);
+    const result = await API.acabamento.save(record);
     setIsSyncing(null);
 
     if (result.success) {
@@ -347,7 +347,7 @@ export const AcabamentoModule: React.FC<AcabamentoModuleProps> = ({ onBack }) =>
     if (isSyncing) return;
     setIsSyncing(record.id);
     try {
-      const result = await syncToGoogleSheet(record);
+      const result = await API.acabamento.save(record);
       if (result.success) {
         setHistory(prev => prev.map(r => r.id === record.id ? { ...r, isSynced: true } : r));
       } else {
@@ -366,7 +366,7 @@ export const AcabamentoModule: React.FC<AcabamentoModuleProps> = ({ onBack }) =>
     let successCount = 0;
     for (const record of pendingRecords) {
       setIsSyncing(record.id);
-      const result = await syncToGoogleSheet(record);
+      const result = await API.acabamento.save(record);
       if (result.success) {
         setHistory(prev => prev.map(r => r.id === record.id ? { ...r, isSynced: true } : r));
         successCount++;
@@ -386,7 +386,7 @@ export const AcabamentoModule: React.FC<AcabamentoModuleProps> = ({ onBack }) =>
 
     for (const record of recordsToSync) {
       try {
-        const res = await syncToGoogleSheet(record);
+        const res = await API.acabamento.save(record);
         if (res.success) {
           setHistory(prev => prev.map(r => r.id === record.id ? { ...r, isSynced: true } : r));
           successCount++;

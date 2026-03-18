@@ -10,6 +10,7 @@ interface ConfirmModalProps {
   isLoading?: boolean;
   onConfirm: () => void;
   onCancel: () => void;
+  children?: React.ReactNode;
 }
 
 export const ConfirmModal: React.FC<ConfirmModalProps> = ({
@@ -21,6 +22,7 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
   isLoading = false,
   onConfirm,
   onCancel,
+  children
 }) => {
   if (!isOpen) return null;
 
@@ -35,6 +37,7 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
             <div className="flex-1">
               <h3 className="text-xl font-black text-white mb-2">{title}</h3>
               <p className="text-slate-400 text-sm leading-relaxed">{message}</p>
+              {children && <div className="mt-4">{children}</div>}
             </div>
             <button 
               onClick={onCancel}

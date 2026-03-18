@@ -6,7 +6,7 @@ import {
 } from 'lucide-react';
 import { CorteFinishedRecord } from '../../../types';
 import { ConfirmModal } from '../../../components/ConfirmModal';
-import { RecordDetailsModal } from '../../../components/RecordDetailsModal';
+import { CorteExecutionDetailsModal } from './CorteExecutionDetailsModal';
 
 interface HistoryViewProps {
   history: CorteFinishedRecord[];
@@ -128,7 +128,7 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 dark:text-slate-400 h-5 w-5" />
           <input
             type="text"
-            placeholder="Buscar por OP, Operador ou Execução..."
+            placeholder="Buscar por OP, Operador ou Plano de Corte..."
             value={filterText}
             onChange={(e) => setFilterText(e.target.value)}
             className="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 outline-none transition-all text-sm font-medium text-white placeholder-slate-400 dark:placeholder-slate-600 dark:placeholder-slate-500 focus:border-brand-500"
@@ -407,11 +407,10 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
         onCancel={() => setIsConfirmModalOpen(false)}
       />
 
-      <RecordDetailsModal
+      <CorteExecutionDetailsModal
         isOpen={isDetailsModalOpen}
         record={recordToView}
         onClose={() => setIsDetailsModalOpen(false)}
-        title="Detalhes do Corte"
       />
     </div>
   );

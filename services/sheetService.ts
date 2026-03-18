@@ -21,10 +21,19 @@ const formatTime = (ts: number) => {
 /**
  * Prepara a lista unificada de pausas para envio.
  */
-const preparePauseList = (record: any, sector: string) => {
+export interface RecordWithPauses {
+  id?: string;
+  operatorName?: string;
+  machine?: string | null;
+  opNumber?: string | string[];
+  team?: string[];
+  pauses?: { startTime?: number; endTime?: number; reason?: string }[];
+}
+
+const preparePauseList = (record: RecordWithPauses, sector: string) => {
   if (!record.pauses || !Array.isArray(record.pauses) || record.pauses.length === 0) return [];
 
-  return record.pauses.map((p: any) => {
+  return record.pauses.map((p) => {
     const start = p.startTime || Date.now();
     const end = p.endTime || Date.now();
     const duration = Math.floor((end - start) / 1000);
@@ -165,7 +174,7 @@ export const syncCorteToGoogleSheet = async (record: CorteFinishedRecord): Promi
     return `${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
   };
 
-  const calculateTotalPauses = (pauses: any[]) => {
+  const calculateTotalPauses = (pauses: { startTime?: number; endTime?: number }[]) => {
     let total = 0;
     if (Array.isArray(pauses)) {
       pauses.forEach(p => {
@@ -271,9 +280,9 @@ export const fetchCorteHistory = async (): Promise<CorteFinishedRecord[]> => {
 
     if (data && Array.isArray(data)) {
       console.log(`✅ [SHEET_SERVICE] ${data.length} registros encontrados.`);
-      return data.map((row: any) => ({
+      return data.map((row: Record<string, any>) => ({
         id: String(row.id || ''),
-        executionId: String(row.executionId || row.machine || ''),
+        planoCorteId: String(row.executionId || row.machine || ''),
         machine: String(row.machine || ''),
         date: String(row.date || ''),
         operatorName: String(row.operator || ''),
@@ -361,7 +370,7 @@ export const fetchAcabamentoHistory = async (): Promise<ExecutionRecord[]> => {
     }
 
     if (data && Array.isArray(data)) {
-      return data.map((row: any) => ({
+      return data.map((row: Record<string, any>) => ({
         id: String(row['ID'] || row.id || ''),
         date: String(row['DATA'] || row.date || ''),
         startTime: 0,
@@ -418,7 +427,7 @@ export const fetchSerigrafiaHistory = async (): Promise<SerigrafiaFinishedRecord
     }
 
     if (data && Array.isArray(data)) {
-      return data.map((row: any) => ({
+      return data.map((row: Record<string, any>) => ({
         id: String(row['ID'] || row.id || ''),
         date: String(row['DATA'] || row.date || ''),
         startTime: 0,
@@ -455,7 +464,7 @@ export const fetchSerigrafiaHistory = async (): Promise<SerigrafiaFinishedRecord
 /**
  * Envia para o Google Apps Script.
  */
-const sendToScript = async (payload: any) => {
+const sendToScript = async (payload: Record<string, unknown>) => {
   if (APPS_SCRIPT_URL.includes('SUA_URL')) {
     alert("ERRO: URL do Script não configurada.");
     return { success: false };
